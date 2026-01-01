@@ -1,6 +1,21 @@
-# TypeScript Documentation & Cheatsheets
+# Programming Documentation and Cheatsheets
 
-A complete TypeScript learning resource with detailed documentation and quick-reference cheatsheets.
+A complete learning resource with detailed documentation and quick-reference cheatsheets.
+
+---
+
+## Languages
+
+| Language | Description | Start Here |
+|----------|-------------|------------|
+| [TypeScript](#typescript) | JavaScript with types | [Variables](./documentation/02-variables.md) |
+| [Java](./java/README.md) | Java 21+ documentation | [Variables](./java/documentation/01-variables.md) |
+
+---
+
+# TypeScript
+
+Complete TypeScript learning resource with detailed documentation and quick-reference cheatsheets.
 
 ---
 
