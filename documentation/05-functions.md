@@ -31,7 +31,7 @@ function greet(name: string): string {
     return `Hello, ${name}!`;
 }
 
-console.log(greet("Sanjay"));  // "Hello, Sanjay!"
+console.log(greet("World"));  // "Hello, World!"
 ```
 
 ---
@@ -93,8 +93,8 @@ function greet(name: string, greeting?: string): string {
     return `${greeting || "Hello"}, ${name}!`;
 }
 
-greet("Sanjay");           // "Hello, Sanjay!"
-greet("Sanjay", "Hi");     // "Hi, Sanjay!"
+greet("World");           // "Hello, World!"
+greet("World", "Hi");     // "Hi, World!"
 ```
 
 ### Default Parameters
@@ -106,8 +106,8 @@ function greet(name: string, greeting: string = "Hello"): string {
     return `${greeting}, ${name}!`;
 }
 
-greet("Sanjay");           // "Hello, Sanjay!"
-greet("Sanjay", "Hi");     // "Hi, Sanjay!"
+greet("World");           // "Hello, World!"
+greet("World", "Hi");     // "Hi, World!"
 ```
 
 ### Rest Parameters

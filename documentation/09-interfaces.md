@@ -36,9 +36,9 @@ interface User {
 }
 
 const user: User = {
-    name: "Sanjay",
+    name: "Alex",
     age: 25,
-    email: "sanjay@example.com"
+    email: "alex@example.com"
 };
 ```
 
@@ -138,7 +138,7 @@ interface Employee extends Person {
 }
 
 const emp: Employee = {
-    name: "Sanjay",
+    name: "Alex",
     age: 25,
     employeeId: 12345,
     department: "Engineering"
@@ -265,7 +265,7 @@ interface User {
 
 // User now has both properties
 const user: User = {
-    name: "Sanjay",
+    name: "Alex",
     age: 25
 };
 ```
@@ -371,7 +371,7 @@ interface User {
 }
 
 const response: ApiResponse<User> = {
-    data: { id: 1, name: "Sanjay" },
+    data: { id: 1, name: "Alex" },
     status: 200,
     message: "Success"
 };

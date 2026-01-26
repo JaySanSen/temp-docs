@@ -43,7 +43,7 @@ const fromConstructor: String = new String("Hello");
 Template literals (backticks) are the modern way to work with strings. They support **interpolation** (embedding expressions with `${}`) and preserve line breaks for multi-line strings:
 
 ```typescript
-const name = "Sanjay";
+const name = "Alex";
 const age = 25;
 
 // String interpolation

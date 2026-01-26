@@ -47,9 +47,9 @@ type User = {
 };
 
 const user: User = {
-    name: "Sanjay",
+    name: "Alex",
     age: 25,
-    email: "sanjay@example.com"
+    email: "alex@example.com"
 };
 ```
 
@@ -126,7 +126,7 @@ type Employee = {
 type EmployeePerson = Person & Employee;
 
 const emp: EmployeePerson = {
-    name: "Sanjay",
+    name: "Alex",
     age: 25,
     employeeId: 12345,
     department: "Engineering"
@@ -148,7 +148,7 @@ type NameAge = [string, number];
 
 const point: Point = [10, 20];
 const color: RGB = [255, 128, 0];
-const person: NameAge = ["Sanjay", 25];
+const person: NameAge = ["Alex", 25];
 
 // Named tuples
 type Coordinate = [x: number, y: number, z: number];
@@ -262,7 +262,7 @@ type User = {
 type PartialUser = Partial<User>;
 // { name?: string; age?: number; email?: string; }
 
-const update: PartialUser = { name: "Sanjay" };
+const update: PartialUser = { name: "Alex" };
 ```
 
 ### Required - All Required
@@ -328,8 +328,8 @@ type User = {
 type ReadonlyUser = Readonly<User>;
 // { readonly name: string; readonly age: number; }
 
-const user: ReadonlyUser = { name: "Sanjay", age: 25 };
-// user.name = "John";  // Error
+const user: ReadonlyUser = { name: "Alex", age: 25 };
+// user.name = "user2";  // Error
 ```
 
 ---
@@ -400,7 +400,7 @@ type JSONValue =
     | { [key: string]: JSONValue };
 
 const data: JSONValue = {
-    name: "Sanjay",
+    name: "Alex",
     age: 25,
     hobbies: ["coding", "reading"],
     address: {

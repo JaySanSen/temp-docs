@@ -39,8 +39,8 @@ class Person {
     }
 }
 
-const person = new Person("Sanjay", 25);
-person.greet();  // "Hello, I'm Sanjay"
+const person = new Person("Alex", 25);
+person.greet();  // "Hello, I'm Alex"
 ```
 
 ### Shorthand Constructor
@@ -56,8 +56,8 @@ class Person {
     // Properties are automatically created and assigned
 }
 
-const person = new Person("Sanjay", 25);
-console.log(person.name);  // "Sanjay"
+const person = new Person("Alex", 25);
+console.log(person.name);  // "Alex"
 ```
 
 ---
@@ -84,7 +84,7 @@ class Person {
     }
 }
 
-const p = new Person("Sanjay");
+const p = new Person("Alex");
 console.log(p.name);  // OK
 ```
 
@@ -342,7 +342,7 @@ class User {
     }
 }
 
-const user = User.create("Sanjay");
+const user = User.create("Alex");
 const guest = User.createGuest();
 ```
 
@@ -419,15 +419,15 @@ class ContractEmployee extends Employee {
 
 // Polymorphism in action
 const employees: Employee[] = [
-    new FullTimeEmployee("Alice", 120000),
-    new ContractEmployee("Bob", 50, 160)
+    new FullTimeEmployee("employee1", 120000),
+    new ContractEmployee("employee2", 50, 160)
 ];
 
 for (const emp of employees) {
     console.log(`${emp.name}: $${emp.calculatePay()}`);
 }
-// Alice: $10000
-// Bob: $8000
+// employee1: $10000
+// employee2: $8000
 ```
 
 ---

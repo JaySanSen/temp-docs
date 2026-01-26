@@ -77,7 +77,7 @@ function scopeDemo() {
 TypeScript is smart enough to figure out types based on the values you assign. This is called **type inference**. You don't always need to write explicit types - TypeScript will infer them from context:
 
 ```typescript
-let name = "Sanjay";      // inferred as string
+let name = "hello";      // inferred as string
 let age = 25;             // inferred as number
 let isActive = true;      // inferred as boolean
 
@@ -90,7 +90,7 @@ name = 42;  // Error: Type 'number' not assignable to 'string'
 ## Explicit Type Annotations
 
 ```typescript
-let name: string = "Sanjay";
+let name: string = "hello";
 let age: number = 25;
 let isStudent: boolean = true;
 let data: any = "can be anything";
@@ -103,8 +103,8 @@ let data: any = "can be anything";
 **Important distinction**: `const` prevents you from reassigning the variable to a new value, but it does NOT prevent you from modifying the contents of objects or arrays. The variable always points to the same object/array, but that object's properties can change.
 
 ```typescript
-const person = { name: "Sanjay" };
-person.name = "John";    // OK - modifying property
+const person = { name: "user1" };
+person.name = "user2";    // OK - modifying property
 // person = {};          // Error - reassigning const
 
 const numbers = [1, 2, 3];
@@ -134,7 +134,7 @@ numbers.push(4);         // OK - modifying array
 
 ```typescript
 // camelCase for variables and functions
-let userName: string = "sanjay";
+let userName: string = "guest";
 let totalAmount: number = 100;
 
 // PascalCase for classes and interfaces

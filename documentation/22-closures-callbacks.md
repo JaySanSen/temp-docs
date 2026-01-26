@@ -176,8 +176,8 @@ function greet(name: string, callback: (message: string) => void): void {
     callback(message);  // Execute the callback
 }
 
-greet("Alice", (msg) => {
-    console.log(msg);  // "Hello, Alice!"
+greet("World", (msg) => {
+    console.log(msg);  // "Hello, World!"
 });
 ```
 

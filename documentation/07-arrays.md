@@ -25,7 +25,7 @@ Several ways to create typed arrays. Type inference works well when you initiali
 ```typescript
 // Type annotation
 let numbers: number[] = [1, 2, 3, 4, 5];
-let names: string[] = ["Alice", "Bob", "Charlie"];
+let names: string[] = ["user1", "user2", "user3"];
 
 // Generic syntax
 let scores: Array<number> = [90, 85, 88];
@@ -41,8 +41,8 @@ let mixed: (string | number)[] = [1, "two", 3];
 
 // Array of objects
 let users: { name: string; age: number }[] = [
-    { name: "Alice", age: 25 },
-    { name: "Bob", age: 30 }
+    { name: "user1", age: 25 },
+    { name: "user2", age: 30 }
 ];
 ```
 
@@ -191,13 +191,13 @@ Returns the first element that satisfies the predicate function, or `undefined` 
 
 ```typescript
 const users = [
-    { id: 1, name: "Alice" },
-    { id: 2, name: "Bob" },
-    { id: 3, name: "Charlie" }
+    { id: 1, name: "user1" },
+    { id: 2, name: "user2" },
+    { id: 3, name: "user3" }
 ];
 
 const user = users.find(u => u.id === 2);
-console.log(user);  // { id: 2, name: "Bob" }
+console.log(user);  // { id: 2, name: "user2" }
 
 const notFound = users.find(u => u.id === 10);
 console.log(notFound);  // undefined
@@ -279,12 +279,12 @@ const max = numbers.reduce((acc, n) => n > acc ? n : acc, numbers[0]);
 console.log(max);  // 5
 
 // Build object from array
-const users = ["Alice", "Bob", "Charlie"];
+const users = ["user1", "user2", "user3"];
 const userObj = users.reduce((acc, name, i) => {
     acc[i + 1] = name;
     return acc;
 }, {} as Record<number, string>);
-console.log(userObj);  // { 1: "Alice", 2: "Bob", 3: "Charlie" }
+console.log(userObj);  // { 1: "user1", 2: "user2", 3: "user3" }
 ```
 
 ### reduceRight() - Reduce from Right
@@ -353,9 +353,9 @@ words.sort();  // ["apple", "banana", "cherry"]
 
 // Objects
 const users = [
-    { name: "Charlie", age: 30 },
-    { name: "Alice", age: 25 },
-    { name: "Bob", age: 35 }
+    { name: "user3", age: 30 },
+    { name: "user1", age: 25 },
+    { name: "user2", age: 35 }
 ];
 users.sort((a, b) => a.age - b.age);  // Sort by age ascending
 ```

@@ -27,7 +27,7 @@ Type annotations let you explicitly specify what type a variable, parameter, or 
 
 ```typescript
 // String
-let name: string = "Sanjay";
+let name: string = "Alex";
 
 // Number (integers and floats)
 let age: number = 25;
@@ -101,7 +101,7 @@ function infiniteLoop(): never {
 ```typescript
 // Two syntax options (prefer first)
 let numbers: number[] = [1, 2, 3];
-let names: Array<string> = ["Alice", "Bob"];
+let names: Array<string> = ["user1", "user2"];
 
 // Mixed types with union
 let mixed: (string | number)[] = [1, "two", 3];
@@ -114,7 +114,7 @@ let mixed: (string | number)[] = [1, "two", 3];
 Tuples are fixed-length arrays where each position has a specific type. Unlike regular arrays where all elements share the same type, tuples let you express "the first element is a string, the second is a number." Useful for returning multiple values from functions:
 
 ```typescript
-let person: [string, number] = ["Sanjay", 25];
+let person: [string, number] = ["Alex", 25];
 
 // Accessing elements
 let name = person[0];  // string
@@ -122,7 +122,7 @@ let age = person[1];   // number
 
 // Named tuples (for clarity)
 let employee: [name: string, id: number, active: boolean] = 
-    ["Sanjay", 101, true];
+    ["Alex", 101, true];
 ```
 
 ---
@@ -132,7 +132,7 @@ let employee: [name: string, id: number, active: boolean] =
 ```typescript
 // Inline object type
 let user: { name: string; age: number } = {
-    name: "Sanjay",
+    name: "Alex",
     age: 25
 };
 

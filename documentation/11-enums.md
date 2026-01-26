@@ -265,7 +265,7 @@ interface User {
 }
 
 const admin: User = {
-    name: "Sanjay",
+    name: "Alex",
     type: UserType.Admin
 };
 ```

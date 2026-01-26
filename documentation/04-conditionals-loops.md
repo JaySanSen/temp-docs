@@ -140,12 +140,12 @@ for (const char of str) {
 Iterates over the enumerable property keys of an object. **Warning**: For arrays, this gives you string indices ("0", "1", "2"), not numbers. Generally prefer `for...of` for arrays:
 
 ```typescript
-const person = { name: "Sanjay", age: 25 };
+const person = { name: "Alex", age: 25 };
 
 for (const key in person) {
     console.log(`${key}: ${person[key as keyof typeof person]}`);
 }
-// name: Sanjay
+// name: Alex
 // age: 25
 
 // For arrays (gets indices)
@@ -270,7 +270,7 @@ Safe property access:
 
 ```typescript
 const user = {
-    name: "Sanjay",
+    name: "Alex",
     address: null
 };
 

@@ -41,9 +41,9 @@ const userAges = new Map<string, number>();
 
 // Initialize with values
 const scores = new Map<string, number>([
-    ["Alice", 95],
-    ["Bob", 87],
-    ["Charlie", 92]
+    ["player1", 95],
+    ["player2", 87],
+    ["player3", 92]
 ]);
 
 // Map with object keys
@@ -140,8 +140,8 @@ console.log(map.size);  // 3
 
 ```typescript
 const map = new Map<string, number>([
-    ["Alice", 25],
-    ["Bob", 30]
+    ["user1", 25],
+    ["user2", 30]
 ]);
 
 // Note: callback is (value, key) NOT (key, value)
