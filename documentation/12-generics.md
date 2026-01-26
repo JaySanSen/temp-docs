@@ -16,16 +16,22 @@ Imagine a shipping box. The box itself doesn't care what's inside - it could hol
 **Visual Representation:**
 
 ```
-Without Generics:
-┌─────────────────┐
-│  function(any)  │ ──► Returns "any" (type info lost!)
-└─────────────────┘
+Without Generics (using 'any'):
+┌─────────────────┐     ┌───────────────┐     ┌───────────────┐
+│  Input: string │ ─▶ │  function(any) │ ─▶ │  Output: any  │
+└─────────────────┘     └───────────────┘     └───────────────┘
+                                                  Type info LOST!
 
 With Generics:
-┌─────────────────┐
-│  function<T>    │ ──► T = string ──► Returns string ✓
-│  (value: T): T  │ ──► T = number ──► Returns number ✓
-└─────────────────┘     TypeScript remembers what T is!
+┌─────────────────┐     ┌───────────────┐     ┌───────────────┐
+│  Input: string │ ─▶ │  function<T>   │ ─▶ │ Output: string│
+└─────────────────┘     │  T = string   │     └───────────────┘
+                       └───────────────┘      Type PRESERVED!
+
+┌─────────────────┐     ┌───────────────┐     ┌───────────────┐
+│  Input: number │ ─▶ │  function<T>   │ ─▶ │ Output: number│
+└─────────────────┘     │  T = number   │     └───────────────┘
+                       └───────────────┘      Type PRESERVED!
 ```
 
 **Why Generics?**
@@ -104,6 +110,27 @@ console.log(num.toFixed(2));   // Output: "42.00" ✓ TypeScript knows it's a nu
 ## Generic Functions
 
 Generic functions use type parameters in angle brackets `<T>`. TypeScript can often infer the type, or you can specify it explicitly:
+
+**General Syntax:**
+
+```typescript
+// Function declaration with generic
+function functionName<T>(param: T): T {
+    return param;
+}
+
+// Multiple type parameters
+function functionName<T, U>(a: T, b: U): [T, U] {
+    return [a, b];
+}
+
+// Arrow function with generic
+const functionName = <T>(param: T): T => param;
+
+// Calling generic functions
+functionName<string>("hello");  // Explicit type
+functionName("hello");          // Type inferred
+```
 
 ### Basic Syntax Explained
 
@@ -192,6 +219,28 @@ console.log(getFirst([]));             // Output: undefined
 
 Interfaces can have type parameters too. When you use the interface, you specify the concrete type:
 
+**General Syntax:**
+
+```typescript
+// Generic interface
+interface InterfaceName<T> {
+    property: T;
+    method(): T;
+}
+
+// Using the interface (must specify type)
+const obj: InterfaceName<string> = {
+    property: "value",
+    method() { return this.property; }
+};
+
+// Interface with multiple type parameters
+interface Pair<K, V> {
+    key: K;
+    value: V;
+}
+```
+
 ### Basic Generic Interface
 
 ```typescript
@@ -273,7 +322,22 @@ console.log(usersResponse.data.length);  // Output: 2
 ## Generic Type Aliases
 
 Type aliases can also be generic:
+**General Syntax:**
 
+```typescript
+// Generic type alias
+type TypeName<T> = {
+    value: T;
+};
+
+// Generic union type
+type Result<T, E> = T | E;
+
+// Generic with conditional
+type Nullable<T> = T | null;
+```
+
+**Examples:**
 ```typescript
 // Simple container type
 type Container<T> = {
@@ -331,6 +395,26 @@ if (!result2.success) {
 
 Classes can have type parameters that apply to all properties and methods:
 
+**General Syntax:**
+
+```typescript
+class ClassName<T> {
+    private data: T;
+    
+    constructor(value: T) {
+        this.data = value;
+    }
+    
+    getValue(): T {
+        return this.data;
+    }
+}
+
+// Creating instances
+const instance = new ClassName<string>("hello");
+const inferred = new ClassName(42);  // Type inferred as number
+```
+
 ### Stack Data Structure Example
 
 ```typescript
@@ -386,6 +470,26 @@ console.log(stringStack.isEmpty());  // Output: true
 ## Generic Constraints
 
 Sometimes you need to limit what types can be used with a generic. Constraints use the `extends` keyword.
+
+**Visual: How Constraints Work:**
+
+```
+    Without Constraint:
+    function fn<T>(x: T) { ... }
+    
+    T can be ANYTHING:
+    ✓ string, number, boolean, object, array, null...
+    
+    With Constraint:
+    function fn<T extends { length: number }>(x: T) { ... }
+    
+    T must have a 'length' property:
+    ✓ string (has length)
+    ✓ array (has length)
+    ✓ { length: 10 } (has length)
+    ✗ number (no length property)
+    ✗ boolean (no length property)
+```
 
 ### Why Constraints?
 
@@ -480,6 +584,17 @@ type PersonKeys = keyof typeof person;
 ## Default Type Parameters
 
 Generics can have default values, just like function parameters:
+
+**Visual: How Defaults Work:**
+
+```
+    interface Container<T = string> { value: T; }
+    
+    Container         → T = string (uses default)
+    Container<number> → T = number (overrides default)
+```
+
+**Examples:**
 
 ```typescript
 // T defaults to string if not specified
@@ -587,6 +702,22 @@ type DeepPartial<T> = {
 
 Conditional types select between types based on a condition (like if-else for types):
 
+**Visual: Conditional Type Flow:**
+
+```
+    type IsString<T> = T extends string ? true : false
+    
+    ┌──────────────┐
+    │  T = string  │  ──▶  T extends string?  ──▶  YES  ──▶  true
+    └──────────────┘
+    
+    ┌──────────────┐
+    │  T = number  │  ──▶  T extends string?  ──▶  NO   ──▶  false
+    └──────────────┘
+```
+
+**Examples:**
+
 ```typescript
 // Syntax: T extends U ? TrueType : FalseType
 
@@ -633,12 +764,15 @@ type P2 = FirstParam<(id: number) => void>;                  // number
 
 ### Factory Pattern
 
+Create instances of classes using a generic factory:
+
 ```typescript
 interface Animal {
     name: string;
     speak(): void;
 }
 
+// Factory function that creates instances
 function createAnimal<T extends Animal>(
     constructor: new (name: string) => T,
     name: string
@@ -651,10 +785,21 @@ class Dog implements Animal {
     speak() { console.log("Woof!"); }
 }
 
-const dog = createAnimal(Dog, "Buddy");  // Dog
+class Cat implements Animal {
+    constructor(public name: string) {}
+    speak() { console.log("Meow!"); }
+}
+
+const dog = createAnimal(Dog, "Buddy");
+dog.speak();  // Output: Woof!
+
+const cat = createAnimal(Cat, "Whiskers");
+cat.speak();  // Output: Meow!
 ```
 
 ### Repository Pattern
+
+Generic data access layer:
 
 ```typescript
 interface Entity {
@@ -698,6 +843,13 @@ interface User extends Entity {
 
 const userRepo = new Repository<User>();
 userRepo.save({ id: 1, name: "user1", email: "user1@test.com" });
+userRepo.save({ id: 2, name: "user2", email: "user2@test.com" });
+
+console.log(userRepo.findById(1));  // Output: { id: 1, name: "user1", email: "user1@test.com" }
+console.log(userRepo.findAll().length);  // Output: 2
+
+userRepo.delete(1);
+console.log(userRepo.findAll().length);  // Output: 1
 ```
 
 ---
@@ -715,33 +867,57 @@ function transform<TInput, TOutput>(
     return transformer(input);
 }
 
-// Use constraints when needed
+const result = transform("hello", s => s.length);
+console.log(result);  // Output: 5
+
+// Use constraints when you need specific properties
 function merge<T extends object>(target: T, source: Partial<T>): T {
     return { ...target, ...source };
+}
+
+const merged = merge({ a: 1, b: 2 }, { b: 3 });
+console.log(merged);  // Output: { a: 1, b: 3 }
+
+// Use generics to maintain type relationships
+function getProperty<T, K extends keyof T>(obj: T, key: K): T[K] {
+    return obj[key];
 }
 ```
 
 ### Don't
 
 ```typescript
-// Don't use generics when not needed
+// DON'T use generics when not needed
+// Bad: Generic adds no value
 function badGeneric<T>(value: T): T {
-    return value;  // Generic adds no value here if not using T
+    return value;  // Just use the value type directly
 }
 
-// Don't over-constrain
+// DON'T over-constrain
+// Bad: If T must be string, just use string
 function tooConstrained<T extends string>(value: T): T {
-    return value;  // Just use string directly
+    return value;  // Just use: (value: string): string
 }
+
+// DON'T use 'any' when you mean generic
+// Bad:
+function processAny(items: any[]): any { ... }
+// Good:
+function processGeneric<T>(items: T[]): T[] { ... }
 ```
 
 ---
 
 ## Quick Reference
 
+**Generic Declarations:**
+
 ```typescript
 // Generic function
 function fn<T>(arg: T): T { return arg; }
+
+// Generic arrow function
+const fn = <T>(arg: T): T => arg;
 
 // Generic interface
 interface Box<T> { value: T; }
@@ -751,19 +927,39 @@ class Stack<T> { items: T[] = []; }
 
 // Generic type alias
 type Container<T> = { value: T };
+```
 
-// Constraint
-function fn<T extends SomeType>(arg: T): T { }
+**Constraints and Defaults:**
+
+```typescript
+// Constraint (T must have length property)
+function fn<T extends { length: number }>(arg: T): number {
+    return arg.length;
+}
 
 // Multiple type params
-function fn<T, U>(a: T, b: U): [T, U] { }
+function fn<T, U>(a: T, b: U): [T, U] {
+    return [a, b];
+}
 
 // Default type
 interface Box<T = string> { value: T; }
 
-// keyof constraint
-function get<T, K extends keyof T>(obj: T, key: K): T[K] { }
+// keyof constraint (K must be a key of T)
+function get<T, K extends keyof T>(obj: T, key: K): T[K] {
+    return obj[key];
+}
 ```
+
+**Common Patterns:**
+
+| Pattern | Syntax | Use Case |
+|---------|--------|----------|
+| Identity | `<T>(x: T): T` | Return same type as input |
+| Pair | `<T, U>(a: T, b: U): [T, U]` | Combine two different types |
+| Constrained | `<T extends Base>` | Limit to subtypes |
+| Key access | `<T, K extends keyof T>` | Type-safe property access |
+| Default | `<T = string>` | Provide fallback type |
 
 ---
 

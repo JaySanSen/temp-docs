@@ -6,12 +6,41 @@
 
 ---
 
-## Overview
+## What Are Closures and Callbacks?
 
 Closures and callbacks are fundamental JavaScript patterns that TypeScript fully supports with type safety.
 
 - **Closure**: A function that "remembers" variables from its outer scope
 - **Callback**: A function passed to another function to be called later
+
+**Visual explanation:**
+```
+[Closure]
+
+  function outer() {           <-- Outer function
+      let count = 0;           <-- Variable in outer scope
+      
+      return function inner() {     <-- Inner function
+          count++;             <-- Accesses outer variable
+          return count;
+      };
+  }
+  
+  The inner function "closes over" count.
+  Even after outer() returns, count stays alive.
+
+
+[Callback]
+
+  function doSomething(callback) {
+      // ... do work ...
+      callback();   <-- Call the passed function
+  }
+  
+  doSomething(() => console.log("Done!"));
+  //          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  //          This function is a "callback"
+```
 
 These concepts are essential for:
 - Asynchronous programming
@@ -25,6 +54,18 @@ These concepts are essential for:
 
 A closure is created when a function accesses variables from its outer (enclosing) scope. The inner function "closes over" these variables, keeping them alive even after the outer function returns.
 
+**General Pattern:**
+```typescript
+function outerFunction(): () => ReturnType {
+    let closedVariable = initialValue;  // This variable is "closed over"
+    
+    return function innerFunction(): ReturnType {
+        // Access and/or modify closedVariable
+        return closedVariable;
+    };
+}
+```
+
 ```typescript
 function createCounter(): () => number {
     let count = 0;  // This variable is "closed over"
@@ -36,13 +77,21 @@ function createCounter(): () => number {
 }
 
 const counter = createCounter();
-console.log(counter());  // 1
-console.log(counter());  // 2
-console.log(counter());  // 3
+console.log(counter());
+// Output: 1
+console.log(counter());
+// Output: 2
+console.log(counter());
+// Output: 3
 
-// Each call creates a new closure with its own 'count'
+// Each call to createCounter creates a new closure with its own 'count'
 const counter2 = createCounter();
-console.log(counter2());  // 1 (separate count)
+console.log(counter2());
+// Output: 1  (separate count, starts fresh)
+
+// Original counter still has its own count
+console.log(counter());
+// Output: 4  (continued from before)
 ```
 
 **Why does this work?**
@@ -65,13 +114,16 @@ function createBankAccount(initialBalance: number) {
         deposit(amount: number): void {
             if (amount > 0) {
                 balance += amount;
+                console.log(`Deposited $${amount}. New balance: $${balance}`);
             }
         },
         withdraw(amount: number): boolean {
             if (amount > 0 && amount <= balance) {
                 balance -= amount;
+                console.log(`Withdrew $${amount}. New balance: $${balance}`);
                 return true;
             }
+            console.log(`Cannot withdraw $${amount}. Balance: $${balance}`);
             return false;
         },
         getBalance(): number {
@@ -81,8 +133,18 @@ function createBankAccount(initialBalance: number) {
 }
 
 const account = createBankAccount(100);
+
 account.deposit(50);
-console.log(account.getBalance());  // 150
+// Output: Deposited $50. New balance: $150
+
+console.log(`Balance: $${account.getBalance()}`);
+// Output: Balance: $150
+
+account.withdraw(30);
+// Output: Withdrew $30. New balance: $120
+
+account.withdraw(200);
+// Output: Cannot withdraw $200. Balance: $120
 
 // Cannot access balance directly
 // account.balance is undefined - it's truly private
@@ -103,9 +165,17 @@ const double = createMultiplier(2);
 const triple = createMultiplier(3);
 const toPercent = createMultiplier(100);
 
-console.log(double(5));     // 10
-console.log(triple(5));     // 15
-console.log(toPercent(0.5)); // 50
+console.log(double(5));
+// Output: 10
+
+console.log(triple(5));
+// Output: 15
+
+console.log(toPercent(0.5));
+// Output: 50
+
+console.log(double(triple(2)));  // double(6) = 12
+// Output: 12
 ```
 
 ### 3. Memoization (Caching)
@@ -116,30 +186,44 @@ Remember previous results to avoid recalculation:
 function createMemoizedFunction<T, R>(
     fn: (arg: T) => R
 ): (arg: T) => R {
-    const cache = new Map<T, R>();  // Closed over
+    const cache = new Map<T, R>();  // Closed over - persists between calls
     
     return function(arg: T): R {
         if (cache.has(arg)) {
-            console.log("Cache hit");
+            console.log(`Cache hit for ${arg}`);
             return cache.get(arg)!;
         }
         
-        console.log("Computing...");
+        console.log(`Computing for ${arg}...`);
         const result = fn(arg);
         cache.set(arg, result);
         return result;
     };
 }
 
-// Expensive calculation
-function fibonacci(n: number): number {
-    if (n <= 1) return n;
-    return fibonacci(n - 1) + fibonacci(n - 2);
+// Simple expensive calculation
+function expensiveSquare(n: number): number {
+    // Simulate expensive work
+    return n * n;
 }
 
-const memoFib = createMemoizedFunction(fibonacci);
-console.log(memoFib(10));  // Computing... 55
-console.log(memoFib(10));  // Cache hit 55
+const memoSquare = createMemoizedFunction(expensiveSquare);
+
+console.log(memoSquare(5));
+// Output: Computing for 5...
+// Output: 25
+
+console.log(memoSquare(5));
+// Output: Cache hit for 5
+// Output: 25
+
+console.log(memoSquare(10));
+// Output: Computing for 10...
+// Output: 100
+
+console.log(memoSquare(5));
+// Output: Cache hit for 5
+// Output: 25
 ```
 
 ### 4. Event Handlers with State
@@ -160,7 +244,12 @@ function createClickTracker(elementId: string): void {
 }
 
 createClickTracker("myButton");
-// Each click logs: "Clicked 1 times", "Clicked 2 times", etc.
+
+// When user clicks the button:
+// Output (1st click): Clicked 1 times
+// Output (2nd click): Clicked 2 times
+// Output (3rd click): Clicked 3 times
+// ... clickCount persists between clicks
 ```
 
 ---
@@ -168,6 +257,19 @@ createClickTracker("myButton");
 ## What is a Callback?
 
 A callback is a function passed as an argument to another function, to be executed later. Callbacks are fundamental to JavaScript's asynchronous nature.
+
+**General Pattern:**
+```typescript
+function doWork(callback: (result: Type) => void): void {
+    // ... do some work ...
+    callback(result);  // Call the passed function when ready
+}
+
+// Usage:
+doWork((result) => {
+    // Handle the result
+});
+```
 
 ```typescript
 // Simple callback example
@@ -177,15 +279,21 @@ function greet(name: string, callback: (message: string) => void): void {
 }
 
 greet("World", (msg) => {
-    console.log(msg);  // "Hello, World!"
+    console.log(msg);
 });
+// Output: Hello, World!
+
+greet("TypeScript", (msg) => {
+    console.log(msg.toUpperCase());
+});
+// Output: HELLO, TYPESCRIPT!
 ```
 
 ---
 
 ## Typing Callbacks in TypeScript
 
-TypeScript lets you precisely define callback signatures:
+TypeScript lets you precisely define callback signatures for type safety:
 
 ```typescript
 // Callback with no parameters, no return
@@ -200,7 +308,7 @@ type FilterCallback = (item: number) => boolean;
 // Callback with optional parameters
 type OptionalCallback = (value: string, index?: number) => void;
 
-// Generic callback
+// Generic callback - works with any type
 type GenericCallback<T> = (item: T) => void;
 
 // Error-first callback (Node.js style)
@@ -215,20 +323,31 @@ const numbers = [1, 2, 3, 4, 5];
 
 // filter callback returns boolean
 const evens = numbers.filter((n: number): boolean => n % 2 === 0);
+console.log(evens);
+// Output: [2, 4]
 
 // map callback transforms values
 const doubled = numbers.map((n: number): number => n * 2);
+console.log(doubled);
+// Output: [2, 4, 6, 8, 10]
 
-// forEach callback returns nothing
+// forEach callback returns nothing (void)
 numbers.forEach((n: number): void => {
-    console.log(n);
+    console.log(`Number: ${n}`);
 });
+// Output: Number: 1
+// Output: Number: 2
+// Output: Number: 3
+// Output: Number: 4
+// Output: Number: 5
 
-// reduce callback accumulates
+// reduce callback accumulates values
 const sum = numbers.reduce(
     (acc: number, n: number): number => acc + n,
     0
 );
+console.log(sum);
+// Output: 15
 ```
 
 ---
@@ -249,12 +368,16 @@ function processItems<T>(
     }
 }
 
-processItems(["a", "b", "c"], (item, index) => {
+processItems(["apple", "banana", "cherry"], (item, index) => {
     console.log(`${index}: ${item}`);
 });
-// 0: a
-// 1: b
-// 2: c
+// Output: 0: apple
+// Output: 1: banana
+// Output: 2: cherry
+
+console.log("Done processing");
+// Output: Done processing
+// Note: "Done processing" prints AFTER all items (synchronous)
 ```
 
 ### 2. Asynchronous Callbacks
@@ -316,10 +439,24 @@ class EventEmitter {
 }
 
 const emitter = new EventEmitter();
+
+// Register callbacks
 emitter.on("message", (event) => {
-    console.log("Received:", event.data);
+    console.log("Listener 1 received:", event.data);
 });
-emitter.emit("message", "Hello!");  // Received: Hello!
+
+emitter.on("message", (event) => {
+    console.log("Listener 2 received:", event.data);
+});
+
+// Emit events
+emitter.emit("message", "Hello!");
+// Output: Listener 1 received: Hello!
+// Output: Listener 2 received: Hello!
+
+emitter.emit("message", { text: "World" });
+// Output: Listener 1 received: { text: "World" }
+// Output: Listener 2 received: { text: "World" }
 ```
 
 ### 4. Completion Callbacks
@@ -343,6 +480,12 @@ loadImage(
     (img) => console.log(`Loaded: ${img.width}x${img.height}`),
     (err) => console.error(err.message)
 );
+
+// If image loads successfully:
+// Output: Loaded: 800x600
+
+// If image fails to load:
+// Output: Failed to load photo.jpg
 ```
 
 ---
@@ -350,6 +493,19 @@ loadImage(
 ## Callback Hell and Solutions
 
 When callbacks nest deeply, code becomes hard to read ("callback hell" or "pyramid of doom"):
+
+**Visual: The Pyramid of Doom**
+```
+getData((data) => {
+    processData(data, (processed) => {
+        saveData(processed, (saved) => {
+            notifyUser(saved, (notified) => {
+                console.log("Done!");
+            });     <-- Hard to track matching braces
+        });         <-- Indentation keeps growing
+    });             <-- Error handling is scattered
+});                 <-- Difficult to maintain
+```
 
 ```typescript
 // Callback Hell - hard to read and maintain
@@ -419,34 +575,46 @@ async function handleData(): Promise<void> {
 
 ### 1. Loop Variable Capture
 
+**The Problem:** With `var`, all closures share the same variable:
+
 ```typescript
 // WRONG: All callbacks share the same 'i'
 for (var i = 0; i < 3; i++) {
     setTimeout(() => {
-        console.log(i);  // Prints 3, 3, 3
+        console.log(i);
     }, 100);
 }
+// Output (after 100ms): 3
+// Output (after 100ms): 3
+// Output (after 100ms): 3
+// Why? By the time callbacks run, the loop finished and i === 3
 
-// RIGHT: Use let (block-scoped)
+// RIGHT: Use let (block-scoped) - each iteration gets its own 'i'
 for (let i = 0; i < 3; i++) {
     setTimeout(() => {
-        console.log(i);  // Prints 0, 1, 2
+        console.log(i);
     }, 100);
 }
+// Output (after 100ms): 0
+// Output (after 100ms): 1
+// Output (after 100ms): 2
 
-// RIGHT: Create new scope with IIFE
+// RIGHT: Create new scope with IIFE (Immediately Invoked Function Expression)
 for (var i = 0; i < 3; i++) {
     ((index) => {
         setTimeout(() => {
-            console.log(index);  // Prints 0, 1, 2
+            console.log(index);
         }, 100);
-    })(i);
+    })(i);  // Pass current value of i
 }
+// Output (after 100ms): 0
+// Output (after 100ms): 1
+// Output (after 100ms): 2
 ```
 
 ### 2. Memory Leaks
 
-Closures keep references alive, which can cause memory leaks:
+Closures keep references alive, which can cause memory leaks if not careful:
 
 ```typescript
 function createHandler(): () => void {
@@ -459,6 +627,11 @@ function createHandler(): () => void {
     };
 }
 
+const handler = createHandler();
+handler();
+// Output: Handler called
+// Problem: largeData (1 million items) may still be in memory!
+
 // To avoid leaks, null out references when done
 function createSafeHandler(): () => void {
     let largeData: string[] | null = new Array(1000000).fill("data");
@@ -467,9 +640,19 @@ function createSafeHandler(): () => void {
         if (largeData) {
             console.log("Using data:", largeData.length);
             largeData = null;  // Release reference
+        } else {
+            console.log("Data already released");
         }
     };
 }
+
+const safeHandler = createSafeHandler();
+safeHandler();
+// Output: Using data: 1000000
+// Memory is now freed!
+
+safeHandler();
+// Output: Data already released
 ```
 
 ---
@@ -478,7 +661,18 @@ function createSafeHandler(): () => void {
 
 ### Debounce Function
 
-Delays execution until after a pause:
+Delays execution until after a pause. Useful for search inputs, window resizing, etc.
+
+```
+[How Debounce Works]
+
+  Call 1  Call 2  Call 3  Call 4         Execute!
+    |       |       |       |               |
+    v       v       v       v               v
+  --x-------x-------x-------x---[300ms]---->
+            
+  Each call resets the timer. Only executes after 300ms of silence.
+```
 
 ```typescript
 function debounce<T extends (...args: unknown[]) => void>(
@@ -499,16 +693,31 @@ const debouncedSearch = debounce((query: string) => {
     console.log("Searching for:", query);
 }, 300);
 
-// Only the last call executes (after 300ms pause)
+// Rapid calls - only the last one executes
 debouncedSearch("h");
 debouncedSearch("he");
 debouncedSearch("hel");
-debouncedSearch("hello");  // Only this runs
+debouncedSearch("hello");
+
+// Output (after 300ms pause): Searching for: hello
+// Only "hello" triggers the search - previous calls were cancelled
 ```
 
 ### Throttle Function
 
-Limits execution frequency:
+Limits execution frequency. Useful for scroll handlers, mousemove events, etc.
+
+```
+[How Throttle Works]
+
+  Call  Call  Call  Call  Call  Call  Call
+    |     |     |     |     |     |     |
+    v     v     v     v     v     v     v
+  --E-----x-----x-----E-----x-----x-----E-->
+    
+  E = Executes, x = Ignored
+  Executes at most once per time period (e.g., 100ms)
+```
 
 ```typescript
 function throttle<T extends (...args: unknown[]) => void>(
@@ -526,16 +735,29 @@ function throttle<T extends (...args: unknown[]) => void>(
     };
 }
 
+const throttledLog = throttle((message: string) => {
+    console.log("Throttled:", message);
+}, 1000);
+
+throttledLog("first");   // Executes immediately
+throttledLog("second");  // Ignored (within 1000ms)
+throttledLog("third");   // Ignored (within 1000ms)
+
+// Output: Throttled: first
+// (after 1 second, calls are allowed again)
+
+// Real-world usage:
 const throttledScroll = throttle(() => {
     console.log("Scroll position:", window.scrollY);
 }, 100);
 
 window.addEventListener("scroll", throttledScroll);
+// Logs at most every 100ms during scrolling
 ```
 
 ### Once Function
 
-Ensures function runs only once:
+Ensures a function runs only once, returning the cached result on subsequent calls:
 
 ```typescript
 function once<T extends (...args: unknown[]) => unknown>(
@@ -559,25 +781,34 @@ const initOnce = once(() => {
     return { initialized: true };
 });
 
-initOnce();  // "Initializing..." { initialized: true }
-initOnce();  // { initialized: true } (no log, returns cached)
-initOnce();  // { initialized: true } (no log, returns cached)
+console.log(initOnce());
+// Output: Initializing...
+// Output: { initialized: true }
+
+console.log(initOnce());
+// Output: { initialized: true }  (no "Initializing..." - uses cached result)
+
+console.log(initOnce());
+// Output: { initialized: true }  (still cached)
 ```
 
 ---
 
 ## Summary
 
-| Concept | Description | Use Case |
-|---------|-------------|----------|
-| Closure | Function + its outer variables | Data privacy, factories, memoization |
-| Callback | Function passed to another function | Async operations, events, array methods |
-| Synchronous callback | Executes immediately | Array methods (map, filter, forEach) |
-| Asynchronous callback | Executes later | Timers, network requests, events |
+| Concept | Description | Use Case | Example |
+|---------|-------------|----------|----------|
+| Closure | Function + its outer variables | Data privacy, factories, memoization | `createCounter()` |
+| Callback | Function passed to another function | Async operations, events | `array.map(fn)` |
+| Synchronous callback | Executes immediately | Array methods (map, filter) | `[1,2].forEach(x => ...)` |
+| Asynchronous callback | Executes later | Timers, network, events | `setTimeout(fn, 1000)` |
+| Debounce | Wait for pause before executing | Search input, resize | `debounce(fn, 300)` |
+| Throttle | Limit execution frequency | Scroll, mousemove | `throttle(fn, 100)` |
 
 **Key Points:**
 - Closures "remember" variables from their creation scope
 - Callbacks enable async programming and event handling
 - TypeScript adds type safety to both patterns
 - Prefer Promises/async-await over deeply nested callbacks
-- Watch for loop variable capture and memory leak pitfalls
+- Watch for loop variable capture (`var` vs `let`) and memory leak pitfalls
+- Use `debounce` for "wait until done typing", `throttle` for "at most once per X ms"

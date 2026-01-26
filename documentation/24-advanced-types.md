@@ -47,6 +47,30 @@ Input Type:              Advanced Pattern:         Output Type:
 
 Conditional types select one of two types based on a condition, similar to the ternary operator (`? :`) in JavaScript.
 
+**Visual: How Conditional Types Work:**
+
+```
+    T extends U ? X : Y
+    
+    Step 1: Check if T extends U
+    
+    ┌────────────────────────────────────┐
+    │  Does T extend U?              │
+    └─────────────────┬──────────────────┘
+                      │
+            ┌────────┴────────┐
+            │                 │
+          YES               NO
+            │                 │
+            ▼                 ▼
+        Return X          Return Y
+    
+    Example: IsString<T> = T extends string ? true : false
+    
+    IsString<"hello">  →  "hello" extends string?  →  YES  →  true
+    IsString<42>       →  42 extends string?       →  NO   →  false
+```
+
 ### The Basic Pattern
 
 ```
@@ -127,6 +151,24 @@ console.log(result);
 
 The `infer` keyword declares a type variable within the condition, letting you **extract and use parts of a type**. Think of it as "capture this part and give it a name."
 
+**Visual: How infer Works:**
+
+```
+    Type: Promise<string>
+    
+    T extends Promise<infer U> ? U : never
+                       │
+                       └──▶ "Capture what's inside Promise and call it U"
+    
+    Step 1: Match pattern: Promise<string> matches Promise<infer U>
+    Step 2: Extract: U = string
+    Step 3: Return: string
+    
+    Result: Promise<string> → string
+```
+
+**Examples:**
+
 ```typescript
 // Extract parameter types from a function
 type Parameters<T> = T extends (...args: infer P) => any ? P : never;
@@ -169,6 +211,35 @@ console.log(data);
 ### Distributive Conditional Types
 
 When a conditional type is applied to a **union type**, it **distributes** over each member of the union. This is a powerful feature but can be surprising:
+
+**Visual: How Distribution Works:**
+
+```
+    ToArray<string | number>
+    
+    Step 1: Distribute over union
+    
+    ┌────────────────────────────────────────┐
+    │       string | number             │
+    └─────────────────┬──────────────────────┘
+                      │
+            ┌────────┴────────┐
+            │                 │
+        string            number
+            │                 │
+            ▼                 ▼
+       ToArray<string>   ToArray<number>
+            │                 │
+            ▼                 ▼
+         string[]         number[]
+            │                 │
+            └────────┬────────┘
+                    │
+                    ▼
+          string[] | number[]
+    
+    Result: Two separate array types, NOT a mixed array!
+```
 
 ```typescript
 type ToArray<T> = T extends any ? T[] : never;
@@ -282,6 +353,27 @@ console.log(a);
 ### Combining Types (Cartesian Product)
 
 When you combine union types in a template literal, TypeScript creates **all possible combinations**:
+
+**Visual: How Combinations Work:**
+
+```
+    Color = "red" | "blue"
+    Size = "small" | "large"
+    
+    Template: `${Size}-${Color}`
+    
+    TypeScript generates all combinations:
+    
+         red          blue
+          │            │
+    small-+------------+──▶ "small-red"  "small-blue"
+          │            │
+    large-+------------+──▶ "large-red"  "large-blue"
+    
+    Result: "small-red" | "small-blue" | "large-red" | "large-blue"
+    
+    Total combinations: 2 sizes x 2 colors = 4 types
+```
 
 ```typescript
 type Direction = "left" | "right" | "up" | "down";
@@ -488,6 +580,28 @@ handleRoute({ userId: "123", postId: "456" });
 ## Mapped Types
 
 Mapped types create new types by **transforming properties** of an existing type. They "map over" each property and can modify it.
+
+**Visual: How Mapped Types Transform Properties:**
+
+```
+    Source Type: { id: number; name: string; }
+    
+    Mapped Type: { [K in keyof T]: T[K] | null }
+    
+    Step 1: Iterate over each key
+    
+    ┌───────────────────────────────────────────────────┐
+    │  For K = "id"                                   │
+    │    T[K] = number                                │
+    │    Result: id: number | null                    │
+    ├───────────────────────────────────────────────────┤
+    │  For K = "name"                                 │
+    │    T[K] = string                                │
+    │    Result: name: string | null                  │
+    └───────────────────────────────────────────────────┘
+    
+    Final: { id: number | null; name: string | null; }
+```
 
 ### How Mapped Types Work
 
@@ -702,6 +816,28 @@ console.log(nums);
 
 The `as` clause lets you **rename keys** during mapping. This is powerful for generating new property names.
 
+**Visual: How Key Remapping Works:**
+
+```
+    Source: { name: string; age: number; }
+    
+    Pattern: [K in keyof T as `get${Capitalize<K>}`]
+    
+    Step 1: Process each key with the "as" transformation
+    
+    Original Key     as Clause                    New Key
+    ───────────────────────────────────────────────────────────
+       "name"    →  `get${Capitalize<"name">}`  →  "getName"
+       "age"     →  `get${Capitalize<"age">}`   →  "getAge"
+    
+    Result: { getName: () => string; getAge: () => number; }
+    
+    Filtering: If "as" returns "never", the key is excluded!
+    
+       K as (condition ? K : never)
+       "password" → condition false → never → KEY EXCLUDED
+```
+
 ### Basic Key Remapping
 
 ```typescript
@@ -861,6 +997,30 @@ actions.clickHandler();
 ## Recursive Types
 
 Recursive types **reference themselves**, useful for nested data structures like trees, JSON, or deeply nested objects.
+
+**Visual: How Recursive Types Work:**
+
+```
+    Recursive Type Definition:
+    
+    type TreeNode<T> = {
+        value: T;
+        children?: TreeNode<T>[];   <───┐
+    }                                   │
+           │                           │
+           └───────────────────────────┘
+               References itself!
+    
+    This creates a structure that can nest infinitely:
+    
+    TreeNode<string>
+        ├── value: string
+        └── children: TreeNode<string>[]
+                        ├── value: string
+                        └── children: TreeNode<string>[]
+                                        ├── value: string
+                                        └── children: ...
+```
 
 ### Basic Recursive Types
 
@@ -1027,6 +1187,37 @@ printTree(fileTree);
 
 These patterns become even more powerful when combined.
 
+**Visual: Building Complex Types from Simple Patterns:**
+
+```
+    Goal: Create type-safe event handlers from an event map
+    
+    Step 1: Define Event Map
+    
+    EventMap = {
+        click: { x: number; y: number };
+        change: { value: string };
+    }
+    
+    Step 2: Apply Key Remapping + Template Literals
+    
+    [K in keyof T as `on${Capitalize<K>}`]
+    
+         click  →  onClick
+        change  →  onChange
+    
+    Step 3: Transform Value Types
+    
+    (event: T[K]) => void
+    
+    Step 4: Final Result
+    
+    {
+        onClick: (event: { x: number; y: number }) => void;
+        onChange: (event: { value: string }) => void;
+    }
+```
+
 ### Event Emitter Type
 
 ```typescript
@@ -1163,3 +1354,77 @@ handleResponse({ status: "error", error: "User not found" });
 - Mapped types transform properties systematically
 - Use `as` clause to filter or rename keys
 - Recursive types handle deeply nested structures
+
+---
+
+## Cheat Sheet
+
+### Conditional Types Quick Reference
+
+| Pattern | What It Does | Example |
+|---------|--------------|---------|
+| `T extends U ? X : Y` | If T assignable to U, return X, else Y | `IsString<T> = T extends string ? true : false` |
+| `T extends infer U ? ...` | Extract and capture part of a type | `Unwrap<Promise<T>>` extracts `T` |
+| `[T] extends [U] ? X : Y` | Prevent distribution over unions | Non-distributed conditional |
+
+### Template Literal Quick Reference
+
+| Pattern | What It Does | Result |
+|---------|--------------|--------|
+| `` `prefix${T}` `` | Add prefix to string type | `"on" + "click"` = `"onclick"` |
+| `Uppercase<T>` | Convert to uppercase | `"hello"` = `"HELLO"` |
+| `Lowercase<T>` | Convert to lowercase | `"HELLO"` = `"hello"` |
+| `Capitalize<T>` | Capitalize first letter | `"hello"` = `"Hello"` |
+| `Uncapitalize<T>` | Lowercase first letter | `"Hello"` = `"hello"` |
+
+### Mapped Types Quick Reference
+
+| Pattern | What It Does | Example |
+|---------|--------------|---------|
+| `{ [K in keyof T]: T[K] }` | Copy all properties | Identity mapped type |
+| `{ readonly [K in keyof T]: T[K] }` | Make all readonly | `Readonly<T>` |
+| `{ [K in keyof T]?: T[K] }` | Make all optional | `Partial<T>` |
+| `{ -readonly [K in keyof T]: T[K] }` | Remove readonly | Mutable version |
+| `{ [K in keyof T]-?: T[K] }` | Remove optional | `Required<T>` |
+
+### Key Remapping Quick Reference
+
+| Pattern | What It Does | Example |
+|---------|--------------|---------|
+| `[K in keyof T as NewKey]` | Rename all keys | Transform key names |
+| `[K as Capitalize<K>]` | Capitalize keys | `name` = `Name` |
+| `[K as K extends X ? never : K]` | Filter out keys | Exclude specific keys |
+| `` [K as `get${K}`] `` | Add prefix to keys | `name` = `getName` |
+
+### Common Patterns
+
+```typescript
+// Extract return type of a function
+type ReturnOf<T> = T extends (...args: any[]) => infer R ? R : never;
+
+// Extract Promise inner type
+type Awaited<T> = T extends Promise<infer U> ? U : T;
+
+// Make all properties nullable
+type Nullable<T> = { [K in keyof T]: T[K] | null };
+
+// Create getters from properties
+type Getters<T> = { [K in keyof T as `get${Capitalize<string & K>}`]: () => T[K] };
+
+// Deep readonly (recursive)
+type DeepReadonly<T> = T extends object ? { readonly [K in keyof T]: DeepReadonly<T[K]> } : T;
+
+// Deep partial (recursive)
+type DeepPartial<T> = T extends object ? { [K in keyof T]?: DeepPartial<T[K]> } : T;
+```
+
+### When to Use Each Pattern
+
+| Situation | Pattern to Use |
+|-----------|----------------|
+| Choose between two types based on a condition | Conditional Type |
+| Extract inner type from wrapper (Promise, Array) | `infer` keyword |
+| Generate string-based property names | Template Literal Types |
+| Transform all properties uniformly | Mapped Types |
+| Rename or filter property keys | Key Remapping (`as`) |
+| Handle deeply nested structures | Recursive Types |

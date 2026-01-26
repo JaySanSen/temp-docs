@@ -6,9 +6,35 @@
 
 ---
 
-## Overview
+## What Are Decorators?
 
 Decorators are special functions that can modify classes, methods, properties, or parameters at design time. They are widely used in frameworks like Angular, NestJS, and TypeORM.
+
+**Visual explanation:**
+```
+[Without Decorators]
+
+  class UserService {
+      getUser(id) {
+          console.log("Starting...");   <-- Boilerplate in every method
+          const result = fetch(id);
+          console.log("Done");
+          return result;
+      }
+  }
+
+
+[With Decorators]
+
+  class UserService {
+      @log                              <-- Decorator adds behavior
+      getUser(id) {
+          return fetch(id);             <-- Clean method, no boilerplate
+      }
+  }
+
+  The @log decorator automatically adds logging!
+```
 
 **What Decorators Do:**
 - Add metadata to classes and members
@@ -48,7 +74,7 @@ class UserService {
         this.saveUser(user);
         console.log("updateUser completed");
     }
-    // Repeat for every method...
+    // Repeat for every method... tedious and error-prone!
 }
 ```
 
@@ -67,6 +93,11 @@ class UserService {
         this.saveUser(user);
     }
 }
+
+// The @log decorator adds logging automatically!
+// Output when calling getUser("123"):
+// Calling getUser with: ["123"]
+// getUser returned: { id: "123", name: "Alice" }
 ```
 
 ---
@@ -74,6 +105,26 @@ class UserService {
 ## Decorator Types
 
 TypeScript supports five types of decorators:
+
+```
+[Where Decorators Can Be Applied]
+
+  @ClassDecorator                   <-- On the class
+  class Example {
+  
+      @PropertyDecorator            <-- On a property
+      name: string;
+      
+      @AccessorDecorator            <-- On a getter/setter
+      get value() { }
+      
+      @MethodDecorator              <-- On a method
+      doWork(
+          @ParameterDecorator       <-- On a parameter
+          input: string
+      ) { }
+  }
+```
 
 | Type | Target | Receives |
 |------|--------|----------|
@@ -89,6 +140,16 @@ TypeScript supports five types of decorators:
 
 A class decorator is applied to the class constructor. It can observe, modify, or replace a class definition.
 
+**General Syntax:**
+```typescript
+function decoratorName(constructor: Function): void {
+    // Modify or observe the constructor
+}
+
+@decoratorName
+class MyClass { }
+```
+
 ### Basic Class Decorator
 
 ```typescript
@@ -99,8 +160,15 @@ function logClass(constructor: Function): void {
 
 @logClass
 class MyService {
-    // When this class is defined, "Class defined: MyService" is logged
+    // Class body
 }
+// Output (when class is defined): Class defined: MyService
+
+@logClass
+class AnotherService {
+    // Class body
+}
+// Output (when class is defined): Class defined: AnotherService
 ```
 
 ### Class Decorator that Adds Properties
@@ -125,7 +193,15 @@ class Document {
 }
 
 const doc = new Document("My Doc");
-console.log((doc as any).createdAt);  // Date object
+console.log(doc.title);
+// Output: My Doc
+
+console.log((doc as any).createdAt);
+// Output: 2024-01-15T10:30:00.000Z (current date/time)
+
+const doc2 = new Document("Another Doc");
+console.log((doc2 as any).createdAt);
+// Output: 2024-01-15T10:30:05.000Z (different timestamp)
 ```
 
 ### Sealed Class Decorator
@@ -143,6 +219,12 @@ class BankAccount {
 }
 
 // Cannot add new properties to BankAccount or its prototype
+try {
+    (BankAccount.prototype as any).newMethod = () => {};
+} catch (e) {
+    console.log("Cannot modify sealed class");
+}
+// Output: Cannot modify sealed class (in strict mode)
 ```
 
 ---
@@ -151,10 +233,21 @@ class BankAccount {
 
 Method decorators can observe, modify, or replace a method definition.
 
+**General Syntax:**
+```typescript
+function decoratorName(
+    target: any,           // Class prototype (or constructor for static)
+    propertyKey: string,   // Method name
+    descriptor: PropertyDescriptor  // Contains the method
+): void {
+    // Modify descriptor.value to wrap/replace the method
+}
+```
+
 **Parameters received:**
 1. `target` - The prototype of the class (for instance methods) or constructor (for static methods)
 2. `propertyKey` - The name of the method
-3. `descriptor` - The property descriptor (contains the method)
+3. `descriptor` - The property descriptor (contains the method in `descriptor.value`)
 
 ### Basic Method Decorator
 
@@ -179,12 +272,22 @@ class Calculator {
     add(a: number, b: number): number {
         return a + b;
     }
+    
+    @log
+    multiply(a: number, b: number): number {
+        return a * b;
+    }
 }
 
 const calc = new Calculator();
+
 calc.add(2, 3);
-// Logs: Calling add with: [2, 3]
-// Logs: add returned: 5
+// Output: Calling add with: [2, 3]
+// Output: add returned: 5
+
+calc.multiply(4, 5);
+// Output: Calling multiply with: [4, 5]
+// Output: multiply returned: 20
 ```
 
 ### Timing Decorator
@@ -201,7 +304,7 @@ function timing(
         const start = performance.now();
         const result = originalMethod.apply(this, args);
         const end = performance.now();
-        console.log(`${propertyKey} took ${end - start}ms`);
+        console.log(`${propertyKey} took ${(end - start).toFixed(2)}ms`);
         return result;
     };
 }
@@ -209,9 +312,21 @@ function timing(
 class DataProcessor {
     @timing
     process(data: number[]): number {
-        return data.reduce((sum, n) => sum + n, 0);
+        // Simulate some work
+        let sum = 0;
+        for (const n of data) {
+            sum += n;
+        }
+        return sum;
     }
 }
+
+const processor = new DataProcessor();
+const result = processor.process([1, 2, 3, 4, 5]);
+// Output: process took 0.05ms
+
+console.log("Sum:", result);
+// Output: Sum: 15
 ```
 
 ### Error Handling Decorator
@@ -228,7 +343,7 @@ function catchError(
         try {
             return originalMethod.apply(this, args);
         } catch (error) {
-            console.error(`Error in ${propertyKey}:`, error);
+            console.error(`Error in ${propertyKey}:`, (error as Error).message);
             return null;
         }
     };
@@ -237,17 +352,48 @@ function catchError(
 class FileService {
     @catchError
     readFile(path: string): string {
-        // If this throws, error is caught and logged
+        // Simulate an error
         throw new Error("File not found");
     }
+    
+    @catchError
+    parseJSON(json: string): object {
+        return JSON.parse(json);
+    }
 }
+
+const fileService = new FileService();
+
+const content = fileService.readFile("missing.txt");
+// Output: Error in readFile: File not found
+console.log("Result:", content);
+// Output: Result: null
+
+const parsed = fileService.parseJSON('{"valid": true}');
+console.log("Parsed:", parsed);
+// Output: Parsed: { valid: true }
+
+const invalid = fileService.parseJSON("not json");
+// Output: Error in parseJSON: Unexpected token 'o' at position 1
+console.log("Invalid result:", invalid);
+// Output: Invalid result: null
 ```
 
 ---
 
 ## Property Decorators
 
-Property decorators observe property declarations. They cannot directly modify the property value but can add metadata.
+Property decorators observe property declarations. They cannot directly modify the property value but can add metadata or define getters/setters.
+
+**General Syntax:**
+```typescript
+function decoratorName(
+    target: any,        // Class prototype
+    propertyKey: string // Property name
+): void {
+    // Add metadata or define property behavior
+}
+```
 
 **Parameters received:**
 1. `target` - The prototype of the class
@@ -256,31 +402,26 @@ Property decorators observe property declarations. They cannot directly modify t
 ### Basic Property Decorator
 
 ```typescript
-function required(target: any, propertyKey: string): void {
-    // Store metadata about required fields
-    const requiredFields = Reflect.getMetadata("required", target) || [];
-    requiredFields.push(propertyKey);
-    Reflect.defineMetadata("required", requiredFields, target);
+function logProperty(target: any, propertyKey: string): void {
+    console.log(`Property decorated: ${propertyKey}`);
 }
 
 class User {
-    @required
+    @logProperty
     username: string;
     
-    @required
+    @logProperty
     email: string;
     
-    nickname?: string;
+    nickname?: string;  // No decorator
 }
-
-// Later, validate required fields
-function validate(obj: any): boolean {
-    const requiredFields = Reflect.getMetadata("required", obj) || [];
-    return requiredFields.every((field: string) => obj[field] !== undefined);
-}
+// Output (when class is defined): Property decorated: username
+// Output (when class is defined): Property decorated: email
 ```
 
 ### Property with Getter/Setter
+
+You can use property decorators to define custom getters and setters:
 
 ```typescript
 function uppercase(target: any, propertyKey: string): void {
@@ -305,34 +446,71 @@ function uppercase(target: any, propertyKey: string): void {
 class Person {
     @uppercase
     name: string;
+    
+    @uppercase
+    city: string;
 }
 
 const person = new Person();
-person.name = "john";
-console.log(person.name);  // "JOHN"
+
+person.name = "john doe";
+console.log(person.name);
+// Output: JOHN DOE
+
+person.city = "new york";
+console.log(person.city);
+// Output: NEW YORK
 ```
 
 ---
 
 ## Accessor Decorators
 
-Accessor decorators are applied to getters or setters.
+Accessor decorators are applied to getters or setters. They receive the same parameters as method decorators.
+
+**General Syntax:**
+```typescript
+function decoratorName(
+    target: any,
+    propertyKey: string,
+    descriptor: PropertyDescriptor
+): void {
+    // Modify the getter/setter behavior
+}
+```
 
 ```typescript
-function configurable(value: boolean) {
+function logAccess(prefix: string) {
     return function(
         target: any,
         propertyKey: string,
         descriptor: PropertyDescriptor
     ): void {
-        descriptor.configurable = value;
+        const originalGetter = descriptor.get;
+        const originalSetter = descriptor.set;
+        
+        if (originalGetter) {
+            descriptor.get = function() {
+                const value = originalGetter.call(this);
+                console.log(`[${prefix}] Getting ${propertyKey}: ${value}`);
+                return value;
+            };
+        }
+        
+        if (originalSetter) {
+            descriptor.set = function(value: any) {
+                console.log(`[${prefix}] Setting ${propertyKey} to: ${value}`);
+                originalSetter.call(this, value);
+            };
+        }
     };
 }
 
 class Point {
     private _x: number = 0;
+    private _y: number = 0;
     
-    @configurable(false)
+    @logAccess("Point")
     get x(): number {
         return this._x;
     }
@@ -340,14 +518,46 @@ class Point {
     set x(value: number) {
         this._x = value;
     }
+    
+    @logAccess("Point")
+    get y(): number {
+        return this._y;
+    }
+    
+    set y(value: number) {
+        this._y = value;
+    }
 }
+
+const point = new Point();
+
+point.x = 10;
+// Output: [Point] Setting x to: 10
+
+console.log(point.x);
+// Output: [Point] Getting x: 10
+// Output: 10
+
+point.y = 20;
+// Output: [Point] Setting y to: 20
 ```
 
 ---
 
 ## Parameter Decorators
 
-Parameter decorators observe parameter declarations. Often used with method decorators to implement validation.
+Parameter decorators observe parameter declarations. They are often used with method decorators to implement validation or dependency injection.
+
+**General Syntax:**
+```typescript
+function decoratorName(
+    target: any,           // Class prototype
+    propertyKey: string,   // Method name
+    parameterIndex: number // Parameter position (0-based)
+): void {
+    // Store metadata about the parameter
+}
+```
 
 **Parameters received:**
 1. `target` - The prototype of the class
@@ -360,23 +570,33 @@ function logParameter(
     propertyKey: string,
     parameterIndex: number
 ): void {
-    const existingParams = Reflect.getMetadata("logParams", target, propertyKey) || [];
-    existingParams.push(parameterIndex);
-    Reflect.defineMetadata("logParams", existingParams, target, propertyKey);
+    console.log(`Parameter ${parameterIndex} of ${propertyKey} decorated`);
 }
 
 class UserController {
-    getUser(@logParameter id: string): void {
-        // The parameter index is stored as metadata
+    getUser(
+        @logParameter id: string,
+        @logParameter includeDetails: boolean
+    ): void {
+        console.log(`Getting user ${id}`);
     }
 }
+// Output (when class is defined): Parameter 0 of getUser decorated
+// Output (when class is defined): Parameter 1 of getUser decorated
+
+const controller = new UserController();
+controller.getUser("123", true);
+// Output: Getting user 123
 ```
 
 ### Validation with Parameter Decorators
 
+Combine parameter and method decorators for powerful validation:
+
 ```typescript
 const requiredParams = new Map<string, number[]>();
 
+// Parameter decorator: marks a parameter as required
 function required(
     target: any,
     propertyKey: string,
@@ -387,6 +607,7 @@ function required(
     requiredParams.set(propertyKey, existing);
 }
 
+// Method decorator: validates required parameters
 function validate(
     target: any,
     propertyKey: string,
@@ -395,10 +616,10 @@ function validate(
     const originalMethod = descriptor.value;
     
     descriptor.value = function(...args: any[]) {
-        const required = requiredParams.get(propertyKey) || [];
-        for (const index of required) {
+        const requiredIndexes = requiredParams.get(propertyKey) || [];
+        for (const index of requiredIndexes) {
             if (args[index] === undefined || args[index] === null) {
-                throw new Error(`Parameter ${index} is required`);
+                throw new Error(`Parameter at index ${index} is required`);
             }
         }
         return originalMethod.apply(this, args);
@@ -412,20 +633,43 @@ class OrderService {
         @required productId: string,
         quantity?: number
     ): void {
-        console.log("Order created");
+        console.log(`Order created: ${userId} - ${productId} x${quantity || 1}`);
     }
 }
 
 const service = new OrderService();
-service.createOrder("user1", "prod1");     // Works
-service.createOrder("user1", undefined);   // Throws: Parameter 1 is required
+
+service.createOrder("user1", "prod1");
+// Output: Order created: user1 - prod1 x1
+
+service.createOrder("user1", "prod1", 5);
+// Output: Order created: user1 - prod1 x5
+
+try {
+    service.createOrder("user1", undefined as any);
+} catch (e) {
+    console.log((e as Error).message);
+}
+// Output: Parameter at index 1 is required
 ```
 
 ---
 
 ## Decorator Factories
 
-A decorator factory is a function that returns a decorator. This allows you to customize the decorator's behavior.
+A decorator factory is a function that returns a decorator. This allows you to customize the decorator's behavior with parameters.
+
+**General Syntax:**
+```typescript
+function decoratorFactory(param: Type) {    // Factory function
+    return function(target, key, desc) {    // Actual decorator
+        // Use param here
+    };
+}
+
+@decoratorFactory("value")  // Call factory with argument
+class MyClass { }
+```
 
 ```typescript
 // Decorator factory - returns a decorator
@@ -440,22 +684,43 @@ function log(prefix: string) {
         
         descriptor.value = function(...args: any[]) {
             console.log(`[${prefix}] Calling ${propertyKey}`);
-            return originalMethod.apply(this, args);
+            const result = originalMethod.apply(this, args);
+            console.log(`[${prefix}] ${propertyKey} completed`);
+            return result;
         };
     };
 }
 
 class API {
     @log("HTTP")
-    fetchData(): void {
-        // Logs: [HTTP] Calling fetchData
+    fetchData(): string {
+        return "data";
     }
     
     @log("DB")
-    queryDatabase(): void {
-        // Logs: [DB] Calling queryDatabase
+    queryDatabase(): string {
+        return "records";
+    }
+    
+    @log("CACHE")
+    getFromCache(): string {
+        return "cached";
     }
 }
+
+const api = new API();
+
+api.fetchData();
+// Output: [HTTP] Calling fetchData
+// Output: [HTTP] fetchData completed
+
+api.queryDatabase();
+// Output: [DB] Calling queryDatabase
+// Output: [DB] queryDatabase completed
+
+api.getFromCache();
+// Output: [CACHE] Calling getFromCache
+// Output: [CACHE] getFromCache completed
 ```
 
 ### Configurable Retry Decorator
@@ -475,7 +740,7 @@ function retry(attempts: number, delay: number = 1000) {
                     return await originalMethod.apply(this, args);
                 } catch (error) {
                     if (i === attempts - 1) throw error;
-                    console.log(`Attempt ${i + 1} failed, retrying...`);
+                    console.log(`Attempt ${i + 1} failed, retrying in ${delay}ms...`);
                     await new Promise(r => setTimeout(r, delay));
                 }
             }
@@ -484,19 +749,48 @@ function retry(attempts: number, delay: number = 1000) {
 }
 
 class NetworkService {
+    private failCount = 0;
+    
     @retry(3, 500)
     async fetchData(): Promise<string> {
-        // Will retry up to 3 times with 500ms delay
-        return "data";
+        this.failCount++;
+        if (this.failCount < 3) {
+            throw new Error("Network error");
+        }
+        return "Success!";
     }
 }
+
+const network = new NetworkService();
+
+try {
+    const result = await network.fetchData();
+    console.log("Result:", result);
+} catch (e) {
+    console.log("All retries failed:", (e as Error).message);
+}
+// Output: Attempt 1 failed, retrying in 500ms...
+// Output: Attempt 2 failed, retrying in 500ms...
+// Output: Result: Success!
 ```
 
 ---
 
 ## Decorator Composition
 
-Multiple decorators can be applied to a single declaration. They are evaluated bottom-up but called top-down.
+Multiple decorators can be applied to a single declaration. Understanding the order of execution is important.
+
+**Execution Order:**
+```
+  @first()    <-- Factory evaluated 1st
+  @second()   <-- Factory evaluated 2nd
+  @third()    <-- Factory evaluated 3rd
+  method() { }
+  
+  But decorators are CALLED in reverse order:
+  third() called  -> second() called -> first() called
+  (bottom-up)
+```
 
 ```typescript
 function first() {
@@ -519,16 +813,17 @@ class Example {
     method() {}
 }
 
-// Output:
+// Output (in order):
 // first(): factory evaluated
 // second(): factory evaluated
 // second(): decorator called
 // first(): decorator called
 ```
 
-**Evaluation Order:**
-1. Decorator factories are evaluated top-to-bottom
-2. Decorator functions are called bottom-to-top
+**Key Points:**
+1. Decorator factories are evaluated **top-to-bottom**
+2. Decorator functions are called **bottom-to-top**
+3. Think of it like layers wrapping the method: innermost (bottom) applied first
 
 ---
 
@@ -536,15 +831,20 @@ class Example {
 
 ### Dependency Injection (NestJS-style)
 
+Decorators are commonly used for dependency injection in frameworks:
+
 ```typescript
 const registry = new Map<string, any>();
 
+// Class decorator: registers a service as injectable
 function Injectable() {
     return function<T extends { new(...args: any[]): {} }>(constructor: T) {
+        console.log(`Registering ${constructor.name}`);
         registry.set(constructor.name, new constructor());
     };
 }
 
+// Property decorator: injects a registered service
 function Inject(serviceName: string) {
     return function(target: any, propertyKey: string) {
         Object.defineProperty(target, propertyKey, {
@@ -558,41 +858,77 @@ function Inject(serviceName: string) {
 @Injectable()
 class LoggerService {
     log(message: string): void {
-        console.log(message);
+        console.log(`[LOG] ${message}`);
     }
 }
+// Output: Registering LoggerService
+
+@Injectable()
+class DatabaseService {
+    query(sql: string): string {
+        return `Results for: ${sql}`;
+    }
+}
+// Output: Registering DatabaseService
 
 class UserController {
     @Inject("LoggerService")
-    logger: LoggerService;
+    logger!: LoggerService;
     
-    createUser(): void {
-        this.logger.log("User created");
+    @Inject("DatabaseService")
+    db!: DatabaseService;
+    
+    createUser(name: string): void {
+        this.logger.log(`Creating user: ${name}`);
+        const result = this.db.query(`INSERT INTO users VALUES ('${name}')`);
+        this.logger.log(result);
     }
 }
+
+const controller = new UserController();
+controller.createUser("Alice");
+// Output: [LOG] Creating user: Alice
+// Output: [LOG] Results for: INSERT INTO users VALUES ('Alice')
 ```
 
 ### Route Decorators (Express-style)
 
+Web frameworks use decorators to define routes declaratively:
+
 ```typescript
-const routes: { method: string; path: string; handler: string }[] = [];
+const routes: { method: string; path: string; handler: string; controller: string }[] = [];
 
 function Controller(basePath: string) {
     return function<T extends { new(...args: any[]): {} }>(constructor: T) {
-        // Store controller metadata
-        Reflect.defineMetadata("basePath", basePath, constructor);
+        console.log(`Registering controller at ${basePath}`);
+        // Update all routes for this controller with the base path
+        routes.forEach(route => {
+            if (route.controller === constructor.name) {
+                route.path = basePath + route.path;
+            }
+        });
     };
 }
 
 function Get(path: string) {
     return function(target: any, propertyKey: string) {
-        routes.push({ method: "GET", path, handler: propertyKey });
+        routes.push({ 
+            method: "GET", 
+            path, 
+            handler: propertyKey,
+            controller: target.constructor.name 
+        });
     };
 }
 
 function Post(path: string) {
     return function(target: any, propertyKey: string) {
-        routes.push({ method: "POST", path, handler: propertyKey });
+        routes.push({ 
+            method: "POST", 
+            path, 
+            handler: propertyKey,
+            controller: target.constructor.name 
+        });
     };
 }
 
@@ -600,22 +936,33 @@ function Post(path: string) {
 class UserController {
     @Get("/")
     getAllUsers(): void {
-        // Handle GET /users
+        console.log("Getting all users");
     }
     
     @Get("/:id")
     getUser(): void {
-        // Handle GET /users/:id
+        console.log("Getting single user");
     }
     
     @Post("/")
     createUser(): void {
-        // Handle POST /users
+        console.log("Creating user");
     }
 }
+// Output: Registering controller at /users
+
+// Show registered routes
+console.log("Registered routes:");
+routes.forEach(r => console.log(`  ${r.method} ${r.path} -> ${r.handler}`));
+// Output: Registered routes:
+// Output:   GET /users/ -> getAllUsers
+// Output:   GET /users/:id -> getUser
+// Output:   POST /users/ -> createUser
 ```
 
 ### Memoization Decorator
+
+Cache expensive computation results:
 
 ```typescript
 function memoize(
@@ -630,10 +977,11 @@ function memoize(
         const key = JSON.stringify(args);
         
         if (cache.has(key)) {
-            console.log("Cache hit");
+            console.log(`[Cache HIT] ${propertyKey}(${args})`);
             return cache.get(key);
         }
         
+        console.log(`[Cache MISS] ${propertyKey}(${args}) - computing...`);
         const result = originalMethod.apply(this, args);
         cache.set(key, result);
         return result;
@@ -642,17 +990,48 @@ function memoize(
 
 class MathService {
     @memoize
+    factorial(n: number): number {
+        if (n <= 1) return 1;
+        return n * this.factorial(n - 1);
+    }
+    
+    @memoize
     fibonacci(n: number): number {
         if (n <= 1) return n;
         return this.fibonacci(n - 1) + this.fibonacci(n - 2);
     }
 }
+
+const math = new MathService();
+
+console.log(math.factorial(5));
+// Output: [Cache MISS] factorial(5) - computing...
+// Output: [Cache MISS] factorial(4) - computing...
+// ... (and so on for each level)
+// Output: 120
+
+console.log(math.factorial(5));
+// Output: [Cache HIT] factorial(5)
+// Output: 120
+
+console.log(math.factorial(6));
+// Output: [Cache MISS] factorial(6) - computing...
+// Output: [Cache HIT] factorial(5)  (reuses cached result!)
+// Output: 720
 ```
 
 ### Validation Decorators (class-validator style)
 
+Build a reusable validation system with decorators:
+
 ```typescript
-const validations = new Map<string, { property: string; validator: (value: any) => boolean; message: string }[]>();
+type ValidationRule = {
+    property: string;
+    validator: (value: any) => boolean;
+    message: string;
+};
+
+const validations = new Map<string, ValidationRule[]>();
 
 function MinLength(length: number) {
     return function(target: any, propertyKey: string) {
@@ -660,8 +1039,21 @@ function MinLength(length: number) {
         const existing = validations.get(className) || [];
         existing.push({
             property: propertyKey,
-            validator: (value: string) => value.length >= length,
+            validator: (value: string) => value && value.length >= length,
             message: `${propertyKey} must be at least ${length} characters`
+        });
+        validations.set(className, existing);
+    };
+}
+
+function MaxLength(length: number) {
+    return function(target: any, propertyKey: string) {
+        const className = target.constructor.name;
+        const existing = validations.get(className) || [];
+        existing.push({
+            property: propertyKey,
+            validator: (value: string) => value && value.length <= length,
+            message: `${propertyKey} must be at most ${length} characters`
         });
         validations.set(className, existing);
     };
@@ -697,27 +1089,41 @@ function validateObject<T extends object>(obj: T): string[] {
 
 class CreateUserDto {
     @MinLength(3)
-    username: string;
+    @MaxLength(20)
+    username!: string;
     
     @IsEmail()
-    email: string;
+    email!: string;
 }
 
-const dto = new CreateUserDto();
-dto.username = "ab";
-dto.email = "invalid";
+// Valid input
+const validUser = new CreateUserDto();
+validUser.username = "alice";
+validUser.email = "alice@example.com";
 
-const errors = validateObject(dto);
-// ["username must be at least 3 characters", "email must be a valid email"]
+console.log("Errors:", validateObject(validUser));
+// Output: Errors: []
+
+// Invalid input
+const invalidUser = new CreateUserDto();
+invalidUser.username = "ab";
+invalidUser.email = "not-an-email";
+
+console.log("Errors:", validateObject(invalidUser));
+// Output: Errors: [
+//   "username must be at least 3 characters",
+//   "email must be a valid email"
+// ]
 ```
 
 ---
 
 ## Decorator Metadata (reflect-metadata)
 
-The `reflect-metadata` library enables rich metadata reflection. Install it:
+The `reflect-metadata` library enables rich metadata reflection, allowing you to get type information at runtime.
 
-```
+**Installation:**
+```bash
 npm install reflect-metadata
 ```
 
@@ -732,43 +1138,54 @@ import "reflect-metadata";
 ```typescript
 import "reflect-metadata";
 
-function type(target: any, propertyKey: string): void {
+function logType(target: any, propertyKey: string): void {
     const typeInfo = Reflect.getMetadata("design:type", target, propertyKey);
     console.log(`${propertyKey} type: ${typeInfo.name}`);
 }
 
 class Example {
-    @type
-    name: string;  // Logs: name type: String
+    @logType
+    name!: string;
+    // Output (when class is defined): name type: String
     
-    @type
-    count: number;  // Logs: count type: Number
+    @logType
+    count!: number;
+    // Output (when class is defined): count type: Number
+    
+    @logType
+    active!: boolean;
+    // Output (when class is defined): active type: Boolean
+    
+    @logType
+    createdAt!: Date;
+    // Output (when class is defined): createdAt type: Date
 }
 ```
 
 ### Common Metadata Keys
 
-| Key | Description |
-|-----|-------------|
-| `design:type` | Type of property |
-| `design:paramtypes` | Types of method parameters |
-| `design:returntype` | Return type of method |
+| Key | Description | Example |
+|-----|-------------|----------|
+| `design:type` | Type of property | `String`, `Number`, `Date` |
+| `design:paramtypes` | Types of method parameters | `[String, Number]` |
+| `design:returntype` | Return type of method | `Promise` |
 
 ---
 
 ## Summary
 
-| Decorator Type | Use Case | Example |
-|---------------|----------|---------|
-| Class | Modify class behavior | `@Injectable()`, `@Controller()` |
-| Method | Wrap method logic | `@log`, `@timing`, `@memoize` |
-| Property | Add metadata | `@required`, `@MinLength(3)` |
-| Accessor | Configure getter/setter | `@configurable(false)` |
-| Parameter | Mark parameters | `@Inject()`, `@Body()` |
+| Decorator Type | What It Decorates | Common Use Cases | Example |
+|---------------|-------------------|------------------|---------|
+| Class | Class constructor | DI, routing, validation | `@Injectable()`, `@Controller()` |
+| Method | Class method | Logging, timing, caching | `@log`, `@timing`, `@memoize` |
+| Property | Class property | Validation rules, metadata | `@MinLength(3)`, `@IsEmail()` |
+| Accessor | Getter/setter | Computed properties | `@configurable(false)` |
+| Parameter | Method parameter | Validation, injection | `@required`, `@Body()` |
 
 **Key Points:**
-- Enable `experimentalDecorators` in tsconfig.json
-- Decorator factories allow customization
-- Multiple decorators execute bottom-to-top
-- Use with reflect-metadata for rich type information
-- Common in Angular, NestJS, TypeORM
+- Enable `experimentalDecorators: true` in tsconfig.json
+- Decorator factories allow customization with parameters
+- Multiple decorators execute bottom-to-top (innermost first)
+- Use `reflect-metadata` for runtime type information
+- Commonly used in Angular, NestJS, TypeORM, and similar frameworks
+- Decorators are evaluated at class definition time, not at runtime
