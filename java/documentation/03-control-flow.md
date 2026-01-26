@@ -6,13 +6,81 @@
 
 ---
 
+## What Is Control Flow?
+
+Control flow is how you tell Java which code to run and when. Without control flow, Java would simply execute every line from top to bottom, one after another.
+
+**In plain words:** Control flow lets your program make decisions ("if this, do that") and repeat actions ("do this 10 times").
+
+**Real-world analogy:** Think of control flow like a flowchart. At each decision point, you check a condition and go down a different path. Loops are like "go back and repeat until done."
+
+---
+
+## Why Control Flow Matters
+
+Without control flow, programs would be extremely limited:
+- They could not make decisions based on data
+- They could not repeat operations
+- They could not handle different scenarios
+
+**Example - What control flow enables:**
+```java
+// Without control flow - can only do one thing
+System.out.println("Processing order...");
+
+// With control flow - can handle different scenarios
+int orderTotal = 150;
+
+if (orderTotal >= 100) {
+    System.out.println("Free shipping applied!");
+} else {
+    System.out.println("Shipping: $5.99");
+}
+```
+
+Output:
+```
+Free shipping applied!
+```
+
+---
+
 ## Overview
 
 Control flow statements determine the order in which code executes. Java provides several control flow constructs:
 
-- **Conditional statements** - Execute code based on conditions (if, else, switch)
-- **Loops** - Repeat code multiple times (for, while, do-while)
-- **Branching statements** - Alter loop flow (break, continue, return)
+**Visual: Control Flow Categories:**
+
+```
+    CONTROL FLOW IN JAVA
+    ────────────────────
+    
+    ┌─────────────────────────────────────────────────────────────┐
+    │  CONDITIONAL STATEMENTS                                     │
+    │  ───────────────────────                                    │
+    │  Execute code based on conditions                           │
+    │                                                             │
+    │  if-else     →  "If this is true, do A, otherwise do B"    │
+    │  switch      →  "Based on this value, do X, Y, or Z"       │
+    ├─────────────────────────────────────────────────────────────┤
+    │  LOOPS                                                      │
+    │  ─────                                                      │
+    │  Repeat code multiple times                                 │
+    │                                                             │
+    │  for         →  "Repeat exactly N times"                   │
+    │  for-each    →  "Do this for each item in the collection"  │
+    │  while       →  "Repeat while condition is true"           │
+    │  do-while    →  "Do once, then repeat while true"          │
+    ├─────────────────────────────────────────────────────────────┤
+    │  BRANCHING STATEMENTS                                       │
+    │  ────────────────────                                       │
+    │  Alter the flow within loops                                │
+    │                                                             │
+    │  break       →  "Stop the loop immediately"                │
+    │  continue    →  "Skip to the next iteration"               │
+    │  return      →  "Exit the method entirely"                 │
+    └─────────────────────────────────────────────────────────────┘
+```
 
 These constructs are fundamental to any Java program, allowing you to make decisions and repeat operations.
 
@@ -22,6 +90,25 @@ These constructs are fundamental to any Java program, allowing you to make decis
 
 The `if` statement executes a block of code only if a condition is true.
 
+**Visual: How If Works:**
+
+```
+                ┌───────────────┐
+                │ Is condition  │
+                │    true?      │
+                └───────┬───────┘
+                        │
+              ┌─────────┴─────────┐
+              │                   │
+           YES (true)          NO (false)
+              │                   │
+              ▼                   ▼
+    ┌─────────────────┐   ┌─────────────────┐
+    │ Execute if      │   │ Skip if block   │
+    │ block           │   │ (or run else)   │
+    └─────────────────┘   └─────────────────┘
+```
+
 ### Basic If
 
 ```java
@@ -30,16 +117,23 @@ int age = 20;
 if (age >= 18) {
     System.out.println("You are an adult");
 }
+// Output: You are an adult
+```
 
+**Always use braces for clarity and to avoid bugs:**
+```java
 // Single statement (braces optional but recommended)
 if (age >= 18)
     System.out.println("You are an adult");
 
-// Always use braces for clarity and to avoid bugs
+// BETTER: Always use braces
 if (age >= 18) {
     System.out.println("You are an adult");
     System.out.println("You can vote");  // Clearly part of the if block
 }
+// Output:
+// You are an adult
+// You can vote
 ```
 
 ### If-Else
@@ -54,14 +148,19 @@ if (temperature > 30) {
 } else {
     System.out.println("It's not hot");
 }
+// Output: It's not hot
+```
 
-// Assigning values based on condition
-String message;
-if (temperature > 30) {
-    message = "Wear light clothes";
+**Enterprise example - Handling API responses:**
+```java
+int statusCode = 404;
+
+if (statusCode == 200) {
+    System.out.println("Request successful");
 } else {
-    message = "You might need a jacket";
+    System.out.println("Request failed with code: " + statusCode);
 }
+// Output: Request failed with code: 404
 ```
 
 ### If-Else-If Chain
@@ -82,6 +181,23 @@ if (score >= 90) {
 } else {
     System.out.println("Grade: F");
 }
+// Output: Grade: B
+```
+
+**Enterprise example - HTTP status code handling:**
+```java
+int statusCode = 404;
+
+if (statusCode >= 200 && statusCode < 300) {
+    System.out.println("Success");
+} else if (statusCode >= 400 && statusCode < 500) {
+    System.out.println("Client error");
+} else if (statusCode >= 500) {
+    System.out.println("Server error");
+} else {
+    System.out.println("Unknown status");
+}
+// Output: Client error
 ```
 
 **Important:** Only the first matching condition executes. Once a condition is true, the remaining conditions are skipped.
@@ -93,8 +209,9 @@ int value = 15;
 if (value > 5) {
     System.out.println("Greater than 5");
 } else if (value > 10) {
-    System.out.println("Greater than 10");  // Never reached
+    System.out.println("Greater than 10");  // Never reached!
 }
+// Output: Greater than 5
 
 // To check both independently, use separate if statements
 if (value > 5) {
@@ -122,8 +239,9 @@ if (age >= 18) {
 } else {
     System.out.println("You are too young to drive");
 }
+// Output: You can drive
 
-// Often cleaner to combine conditions
+// Often cleaner to combine conditions with &&
 if (age >= 18 && hasLicense) {
     System.out.println("You can drive");
 } else if (age >= 18) {
@@ -131,33 +249,50 @@ if (age >= 18 && hasLicense) {
 } else {
     System.out.println("You are too young to drive");
 }
+// Output: You can drive
 ```
 
-### Common Patterns
+### Common Patterns (Enterprise)
 
+**Null check before accessing:**
 ```java
-// Null check before accessing
-String name = getName();
+String name = getUserName();  // might return null
 if (name != null) {
     System.out.println(name.toUpperCase());
 }
+// Prevents NullPointerException
+```
 
-// Bounds checking
+**Bounds checking:**
+```java
 int index = 5;
 int[] array = {1, 2, 3};
 if (index >= 0 && index < array.length) {
     System.out.println(array[index]);
+} else {
+    System.out.println("Index out of bounds");
 }
+// Output: Index out of bounds
+```
 
-// Early return pattern
+**Early return pattern (guard clauses):**
+```java
 public void processUser(User user) {
     if (user == null) {
         return;  // Exit early if invalid
     }
-    // Process user...
+    
+    if (user.getId() <= 0) {
+        return;  // Exit early if invalid ID
+    }
+    
+    // Only reach here with valid user
+    System.out.println("Processing: " + user.getName());
 }
+```
 
-// Guard clauses
+**Input validation:**
+```java
 public double divide(double a, double b) {
     if (b == 0) {
         throw new IllegalArgumentException("Cannot divide by zero");
@@ -170,7 +305,19 @@ public double divide(double a, double b) {
 
 ## Switch Statement
 
-The switch statement selects one of many code blocks to execute based on a value. It's often cleaner than long if-else-if chains when comparing a single variable against multiple values.
+The switch statement selects one of many code blocks to execute based on a value. It is often cleaner than long if-else-if chains when comparing a single variable against multiple values.
+
+```
+How Switch Works:
+                                 
+    value ──┬── case 1: ───► Execute block 1, break
+            │
+            ├── case 2: ───► Execute block 2, break
+            │
+            ├── case 3: ───► Execute block 3, break
+            │
+            └── default: ──► Execute default block
+```
 
 ### Traditional Switch
 
@@ -202,6 +349,7 @@ switch (day) {
     default:
         System.out.println("Invalid day");
 }
+// Output: Wednesday
 ```
 
 **The break statement is crucial.** Without it, execution "falls through" to the next case.
@@ -250,6 +398,7 @@ switch (month) {
 }
 
 System.out.println("Days in month: " + days);
+// Output: Days in month: 29
 ```
 
 ### Switch with Strings
@@ -272,6 +421,7 @@ switch (command.toLowerCase()) {
     default:
         System.out.println("Unknown command");
 }
+// Output: Starting...
 ```
 
 ### Switch with Enums
@@ -295,6 +445,57 @@ switch (today) {
     case SUNDAY:
         System.out.println("Weekend");
         break;
+}
+// Output: Weekday
+```
+
+### Enterprise Example: Order Status Processing
+
+```java
+public class OrderService {
+    
+    enum OrderStatus { 
+        PENDING, PROCESSING, SHIPPED, DELIVERED, CANCELLED, RETURNED 
+    }
+    
+    public void handleOrderStatus(OrderStatus status) {
+        switch (status) {
+            case PENDING:
+                System.out.println("Order awaiting payment confirmation");
+                notifyPaymentTeam();
+                break;
+            case PROCESSING:
+                System.out.println("Order being prepared");
+                notifyWarehouse();
+                break;
+            case SHIPPED:
+                System.out.println("Order shipped to customer");
+                sendTrackingEmail();
+                break;
+            case DELIVERED:
+                System.out.println("Order delivered successfully");
+                requestFeedback();
+                break;
+            case CANCELLED:
+                System.out.println("Order cancelled - initiating refund");
+                processRefund();
+                break;
+            case RETURNED:
+                System.out.println("Order returned - processing");
+                processReturn();
+                break;
+            default:
+                System.out.println("Unknown status");
+        }
+    }
+    
+    // Helper methods (simplified)
+    private void notifyPaymentTeam() { }
+    private void notifyWarehouse() { }
+    private void sendTrackingEmail() { }
+    private void requestFeedback() { }
+    private void processRefund() { }
+    private void processReturn() { }
 }
 ```
 
@@ -323,7 +524,8 @@ String dayName = switch (day) {
     default -> "Invalid";
 };
 
-System.out.println(dayName);  // Wednesday
+System.out.println(dayName);
+// Output: Wednesday
 ```
 
 ### Multiple Labels
@@ -339,7 +541,8 @@ String dayType = switch (day) {
     default -> "Invalid";
 };
 
-System.out.println(dayType);  // Weekend
+System.out.println(dayType);
+// Output: Weekend
 ```
 
 ### Block with yield
@@ -347,7 +550,7 @@ System.out.println(dayType);  // Weekend
 Use a block and `yield` when you need multiple statements.
 
 ```java
-int day = 3;
+int day = 5;
 
 String description = switch (day) {
     case 1 -> "Start of work week";
@@ -359,6 +562,56 @@ String description = switch (day) {
     case 6, 7 -> "Weekend!";
     default -> "Invalid day";
 };
+
+System.out.println(description);
+// Output:
+// TGIF!
+// End of work week
+```
+
+### Enterprise Example: User Role Permissions (Switch Expression)
+
+```java
+public class PermissionService {
+    
+    enum UserRole { GUEST, USER, MODERATOR, ADMIN, SUPER_ADMIN }
+    
+    public int getPermissionLevel(UserRole role) {
+        return switch (role) {
+            case GUEST -> 0;
+            case USER -> 1;
+            case MODERATOR -> 2;
+            case ADMIN -> 3;
+            case SUPER_ADMIN -> 4;
+        };
+        // No default needed - all enum values covered
+    }
+    
+    public String getAccessibleFeatures(UserRole role) {
+        return switch (role) {
+            case GUEST -> "View public content only";
+            case USER -> "View content, create posts, comment";
+            case MODERATOR -> "All user features + delete posts, ban users";
+            case ADMIN -> "All moderator features + manage roles, view analytics";
+            case SUPER_ADMIN -> {
+                logSuperAdminAccess();  // Additional logging for auditing
+                yield "Full system access including system configuration";
+            }
+        };
+    }
+    
+    private void logSuperAdminAccess() {
+        System.out.println("Super admin access logged for audit");
+    }
+}
+
+// Usage
+PermissionService service = new PermissionService();
+System.out.println(service.getPermissionLevel(UserRole.ADMIN));
+// Output: 3
+
+System.out.println(service.getAccessibleFeatures(UserRole.MODERATOR));
+// Output: All moderator features + delete posts, ban users
 ```
 
 ### Exhaustiveness
@@ -379,13 +632,19 @@ String weather = switch (season) {
     // No default needed - all enum values covered
 };
 
+System.out.println(weather);
+// Output: Hot
+
 // With other types, default is required
 int value = 5;
 String result = switch (value) {
     case 1 -> "One";
     case 2 -> "Two";
-    default -> "Other";  // Required
+    default -> "Other";  // Required for non-enum types
 };
+
+System.out.println(result);
+// Output: Other
 ```
 
 ### Switch Expression vs Statement
@@ -399,6 +658,7 @@ switch (day) {
     case 2 -> System.out.println("Tuesday");
     default -> System.out.println("Other day");
 }
+// Output: Other day
 
 // Switch EXPRESSION - returns a value
 String dayName = switch (day) {
@@ -406,6 +666,9 @@ String dayName = switch (day) {
     case 2 -> "Tuesday";
     default -> "Other day";
 };
+
+System.out.println(dayName);
+// Output: Other day
 ```
 
 ---
@@ -475,6 +738,30 @@ System.out.println(result);  // Point at (3, 4)
 
 The for loop repeats a block of code a specific number of times.
 
+```
+How a For Loop Works:
+
+    ┌─────────────────────────────────────────────┐
+    │  for (int i = 0; i < 5; i++) { ... }        │
+    │       ─────────  ─────  ───                 │
+    │          │         │     │                  │
+    │    Initialize   Condition  Update           │
+    │    (runs once)  (each loop) (after body)    │
+    └─────────────────────────────────────────────┘
+    
+    Execution flow:
+    
+    [Initialize] ──► [Check Condition] ──► false ──► EXIT
+                            │
+                           true
+                            │
+                            ▼
+                     [Execute Body]
+                            │
+                            ▼
+                     [Update Counter] ───► [Check Condition] ...
+```
+
 ### Basic For Loop
 
 ```java
@@ -482,18 +769,29 @@ The for loop repeats a block of code a specific number of times.
 for (int i = 0; i < 5; i++) {
     System.out.println("i = " + i);
 }
-// Output: i = 0, i = 1, i = 2, i = 3, i = 4
+// Output:
+// i = 0
+// i = 1
+// i = 2
+// i = 3
+// i = 4
 
 // Counting down
 for (int i = 5; i > 0; i--) {
     System.out.println("Countdown: " + i);
 }
-// Output: 5, 4, 3, 2, 1
+// Output:
+// Countdown: 5
+// Countdown: 4
+// Countdown: 3
+// Countdown: 2
+// Countdown: 1
 
 // Different step
 for (int i = 0; i <= 10; i += 2) {
-    System.out.println(i);  // 0, 2, 4, 6, 8, 10
+    System.out.println(i);
 }
+// Output: 0, 2, 4, 6, 8, 10
 ```
 
 ### Loop Components
@@ -509,6 +807,7 @@ int i = 0;
 for (; i < 5; i++) {
     System.out.println(i);
 }
+// Output: 0, 1, 2, 3, 4
 
 // Infinite loop (be careful!)
 for (;;) {
@@ -520,7 +819,12 @@ for (;;) {
 for (int i = 0, j = 10; i < j; i++, j--) {
     System.out.println("i=" + i + ", j=" + j);
 }
-// Output: i=0,j=10  i=1,j=9  i=2,j=8  i=3,j=7  i=4,j=6
+// Output:
+// i=0, j=10
+// i=1, j=9
+// i=2, j=8
+// i=3, j=7
+// i=4, j=6
 ```
 
 ### Iterating Over Arrays
@@ -532,11 +836,72 @@ int[] numbers = {10, 20, 30, 40, 50};
 for (int i = 0; i < numbers.length; i++) {
     System.out.println("Index " + i + ": " + numbers[i]);
 }
+// Output:
+// Index 0: 10
+// Index 1: 20
+// Index 2: 30
+// Index 3: 40
+// Index 4: 50
 
 // Reverse iteration
 for (int i = numbers.length - 1; i >= 0; i--) {
     System.out.println(numbers[i]);
 }
+// Output: 50, 40, 30, 20, 10
+```
+
+### Enterprise Example: Batch Processing
+
+```java
+import java.util.List;
+import java.util.ArrayList;
+
+public class BatchProcessor {
+    
+    private static final int BATCH_SIZE = 100;
+    
+    public void processRecordsInBatches(List<String> records) {
+        int totalRecords = records.size();
+        int processedCount = 0;
+        
+        // Process in batches of BATCH_SIZE
+        for (int i = 0; i < totalRecords; i += BATCH_SIZE) {
+            int endIndex = Math.min(i + BATCH_SIZE, totalRecords);
+            List<String> batch = records.subList(i, endIndex);
+            
+            processBatch(batch);
+            processedCount += batch.size();
+            
+            System.out.println("Processed: " + processedCount + "/" + totalRecords);
+        }
+        
+        System.out.println("Batch processing complete");
+    }
+    
+    private void processBatch(List<String> batch) {
+        // Simulate batch processing
+        System.out.println("Processing batch of " + batch.size() + " records");
+    }
+}
+
+// Usage
+List<String> records = new ArrayList<>();
+for (int i = 0; i < 350; i++) {
+    records.add("Record-" + i);
+}
+
+BatchProcessor processor = new BatchProcessor();
+processor.processRecordsInBatches(records);
+// Output:
+// Processing batch of 100 records
+// Processed: 100/350
+// Processing batch of 100 records
+// Processed: 200/350
+// Processing batch of 100 records
+// Processed: 300/350
+// Processing batch of 50 records
+// Processed: 350/350
+// Batch processing complete
 ```
 
 ---
@@ -554,6 +919,12 @@ int[] numbers = {1, 2, 3, 4, 5};
 for (int num : numbers) {
     System.out.println(num);
 }
+// Output:
+// 1
+// 2
+// 3
+// 4
+// 5
 
 // With collections
 List<String> names = List.of("Alice", "Bob", "Charlie");
@@ -561,13 +932,17 @@ List<String> names = List.of("Alice", "Bob", "Charlie");
 for (String name : names) {
     System.out.println(name);
 }
+// Output:
+// Alice
+// Bob
+// Charlie
 ```
 
 ### When to Use For-Each vs Traditional For
 
 **Use for-each when:**
 - You only need to read elements
-- You don't need the index
+- You do not need the index
 - You want cleaner, more readable code
 
 ```java
@@ -576,6 +951,10 @@ String[] fruits = {"Apple", "Banana", "Cherry"};
 for (String fruit : fruits) {
     System.out.println(fruit);
 }
+// Output:
+// Apple
+// Banana
+// Cherry
 ```
 
 **Use traditional for when:**
@@ -584,26 +963,35 @@ for (String fruit : fruits) {
 - You need to iterate in a specific way (backwards, skip elements)
 
 ```java
+String[] fruits = {"Apple", "Banana", "Cherry"};
+
 // Need index
 for (int i = 0; i < fruits.length; i++) {
     System.out.println((i + 1) + ". " + fruits[i]);
 }
+// Output:
+// 1. Apple
+// 2. Banana
+// 3. Cherry
 
 // Need to modify array
 int[] nums = {1, 2, 3};
 for (int i = 0; i < nums.length; i++) {
-    nums[i] = nums[i] * 2;  // Can't do this with for-each
+    nums[i] = nums[i] * 2;  // Can not do this with for-each
 }
+System.out.println(Arrays.toString(nums));
+// Output: [2, 4, 6]
 
 // Skip elements
 for (int i = 0; i < nums.length; i += 2) {
     System.out.println(nums[i]);  // Every other element
 }
+// Output: 2, 6
 ```
 
 ### Limitation: Cannot Modify Collection
 
-The for-each loop gives you a copy of each element. Modifying it doesn't affect the original.
+The for-each loop gives you a copy of each element. Modifying it does not affect the original.
 
 ```java
 int[] numbers = {1, 2, 3};
@@ -613,20 +1001,39 @@ for (int num : numbers) {
 }
 
 // Array is unchanged
-System.out.println(Arrays.toString(numbers));  // [1, 2, 3]
+System.out.println(Arrays.toString(numbers));
+// Output: [1, 2, 3]
 
 // To modify, use traditional for loop
 for (int i = 0; i < numbers.length; i++) {
     numbers[i] = numbers[i] * 2;
 }
-System.out.println(Arrays.toString(numbers));  // [2, 4, 6]
+System.out.println(Arrays.toString(numbers));
+// Output: [2, 4, 6]
 ```
 
 ---
 
 ## While Loop
 
-The while loop repeats as long as a condition is true. Use it when you don't know in advance how many iterations you need.
+The while loop repeats as long as a condition is true. Use it when you do not know in advance how many iterations you need.
+
+```
+How a While Loop Works:
+
+    ┌──────────────────────────────────┐
+    │  while (condition) { ... }       │
+    └──────────────────────────────────┘
+    
+    Execution flow:
+    
+    [Check Condition] ──► false ──► EXIT
+           │
+          true
+           │
+           ▼
+    [Execute Body] ───► [Check Condition] ...
+```
 
 ### Basic While Loop
 
@@ -637,7 +1044,12 @@ while (count < 5) {
     System.out.println("Count: " + count);
     count++;
 }
-// Output: Count: 0, 1, 2, 3, 4
+// Output:
+// Count: 0
+// Count: 1
+// Count: 2
+// Count: 3
+// Count: 4
 ```
 
 ### Common Patterns
@@ -652,6 +1064,14 @@ while (!input.equals("quit")) {
     input = scanner.nextLine();
     System.out.println("You entered: " + input);
 }
+// User types: hello, world, quit
+// Output:
+// Enter command (quit to exit): hello
+// You entered: hello
+// Enter command (quit to exit): world
+// You entered: world
+// Enter command (quit to exit): quit
+// You entered: quit
 
 // Processing a queue
 Queue<String> tasks = new LinkedList<>();
@@ -663,6 +1083,10 @@ while (!tasks.isEmpty()) {
     String task = tasks.poll();
     System.out.println("Processing: " + task);
 }
+// Output:
+// Processing: Task 1
+// Processing: Task 2
+// Processing: Task 3
 
 // Finding a value
 int[] numbers = {4, 7, 2, 9, 1, 5};
@@ -676,6 +1100,70 @@ while (index < numbers.length && numbers[index] != target) {
 if (index < numbers.length) {
     System.out.println("Found at index: " + index);
 }
+// Output: Found at index: 3
+```
+
+### Enterprise Example: Retry Logic with Exponential Backoff
+
+```java
+import java.net.HttpURLConnection;
+import java.net.URL;
+
+public class ApiClient {
+    
+    private static final int MAX_RETRIES = 5;
+    private static final long INITIAL_DELAY_MS = 1000;  // 1 second
+    
+    public String callApiWithRetry(String apiUrl) throws Exception {
+        int attempt = 0;
+        long delayMs = INITIAL_DELAY_MS;
+        Exception lastException = null;
+        
+        while (attempt < MAX_RETRIES) {
+            try {
+                System.out.println("Attempt " + (attempt + 1) + " of " + MAX_RETRIES);
+                String response = callApi(apiUrl);
+                System.out.println("Success on attempt " + (attempt + 1));
+                return response;
+                
+            } catch (Exception e) {
+                lastException = e;
+                attempt++;
+                
+                if (attempt < MAX_RETRIES) {
+                    System.out.println("Failed. Retrying in " + delayMs + "ms...");
+                    Thread.sleep(delayMs);
+                    delayMs *= 2;  // Exponential backoff: 1s, 2s, 4s, 8s...
+                }
+            }
+        }
+        
+        System.out.println("All " + MAX_RETRIES + " attempts failed");
+        throw lastException;
+    }
+    
+    private String callApi(String urlString) throws Exception {
+        // Simplified API call
+        URL url = new URL(urlString);
+        HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+        conn.setRequestMethod("GET");
+        
+        int responseCode = conn.getResponseCode();
+        if (responseCode != 200) {
+            throw new RuntimeException("HTTP error: " + responseCode);
+        }
+        
+        return "Response data";
+    }
+}
+
+// Example output when API fails initially:
+// Attempt 1 of 5
+// Failed. Retrying in 1000ms...
+// Attempt 2 of 5
+// Failed. Retrying in 2000ms...
+// Attempt 3 of 5
+// Success on attempt 3
 ```
 
 ### Infinite Loop
@@ -699,15 +1187,16 @@ while (true) {
 int i = 0;
 while (i < 5) {
     System.out.println(i);
-    // Forgot to increment i!
+    // Forgot to increment i! This will print 0 forever
 }
 
 // Fix: increment the counter
 int i = 0;
 while (i < 5) {
     System.out.println(i);
-    i++;  // Don't forget this!
+    i++;  // Do not forget this!
 }
+// Output: 0, 1, 2, 3, 4
 ```
 
 ---
@@ -715,6 +1204,24 @@ while (i < 5) {
 ## Do-While Loop
 
 The do-while loop executes the block at least once, then repeats while the condition is true.
+
+```
+How a Do-While Loop Works:
+
+    ┌──────────────────────────────────────────┐
+    │  do { ... } while (condition);           │
+    └──────────────────────────────────────────┘
+    
+    Execution flow:
+    
+    [Execute Body] ───► [Check Condition] ──► false ──► EXIT
+                               │
+                              true
+                               │
+                               └──────► [Execute Body] ...
+    
+    Key difference: Body executes at least ONCE before condition check
+```
 
 ### Basic Do-While
 
@@ -725,7 +1232,12 @@ do {
     System.out.println("Count: " + count);
     count++;
 } while (count < 5);
-// Output: Count: 0, 1, 2, 3, 4
+// Output:
+// Count: 0
+// Count: 1
+// Count: 2
+// Count: 3
+// Count: 4
 ```
 
 ### Difference from While
@@ -739,11 +1251,14 @@ int x = 10;
 while (x < 5) {
     System.out.println("While: " + x);
 }
+// Output: (nothing - condition is false)
 
 // Do-while: executes ONCE, then checks condition
 do {
-    System.out.println("Do-while: " + x);  // Prints once
+    System.out.println("Do-while: " + x);
 } while (x < 5);
+// Output: Do-while: 10
+// (executes once even though condition is false)
 ```
 
 ### Common Use Cases
@@ -769,6 +1284,14 @@ do {
         default -> System.out.println("Invalid choice");
     }
 } while (choice != 0);
+// Sample Output:
+// 1. Add
+// 2. Delete
+// 3. View
+// 0. Exit
+// Enter choice: 1
+// Adding...
+// (menu repeats until user enters 0)
 
 // Input validation
 int number;
@@ -778,6 +1301,68 @@ do {
 } while (number <= 0);
 
 System.out.println("You entered: " + number);
+// If user enters -5, 0, 3:
+// Enter a positive number: -5
+// Enter a positive number: 0
+// Enter a positive number: 3
+// You entered: 3
+```
+
+### Enterprise Example: Polling for Job Completion
+
+```java
+import java.util.UUID;
+
+public class JobPoller {
+    
+    private static final long POLL_INTERVAL_MS = 2000;  // 2 seconds
+    private static final long TIMEOUT_MS = 60000;       // 1 minute
+    
+    public boolean waitForJobCompletion(String jobId) {
+        long startTime = System.currentTimeMillis();
+        String status;
+        
+        do {
+            status = checkJobStatus(jobId);
+            System.out.println("Job " + jobId + " status: " + status);
+            
+            if (status.equals("COMPLETED")) {
+                System.out.println("Job completed successfully");
+                return true;
+            }
+            
+            if (status.equals("FAILED")) {
+                System.out.println("Job failed");
+                return false;
+            }
+            
+            // Wait before next poll
+            try {
+                Thread.sleep(POLL_INTERVAL_MS);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return false;
+            }
+            
+        } while (System.currentTimeMillis() - startTime < TIMEOUT_MS);
+        
+        System.out.println("Job timed out after " + TIMEOUT_MS + "ms");
+        return false;
+    }
+    
+    private String checkJobStatus(String jobId) {
+        // Simulate checking job status from database or API
+        // In real code, this would query a database or call an API
+        return "PROCESSING";  // or "COMPLETED", "FAILED"
+    }
+}
+
+// Example output:
+// Job abc123 status: PROCESSING
+// Job abc123 status: PROCESSING
+// Job abc123 status: PROCESSING
+// Job abc123 status: COMPLETED
+// Job completed successfully
 ```
 
 ---
@@ -796,7 +1381,12 @@ for (int i = 0; i < 10; i++) {
     }
     System.out.println(i);
 }
-// Output: 0, 1, 2, 3, 4
+// Output:
+// 0
+// 1
+// 2
+// 3
+// 4
 
 // Search and exit
 int[] numbers = {4, 7, 2, 9, 1, 5};
@@ -810,7 +1400,8 @@ for (int num : numbers) {
     }
 }
 
-System.out.println("Found: " + found);  // true
+System.out.println("Found: " + found);
+// Output: Found: true
 ```
 
 ### Break Only Exits Innermost Loop
@@ -826,7 +1417,10 @@ for (int i = 0; i < 3; i++) {
         System.out.println("i=" + i + ", j=" + j);
     }
 }
-// Output: i=0,j=0  i=1,j=0  i=2,j=0
+// Output:
+// i=0, j=0
+// i=1, j=0
+// i=2, j=0
 ```
 
 ### Labeled Break
@@ -843,7 +1437,11 @@ for (int i = 0; i < 3; i++) {
         System.out.println("i=" + i + ", j=" + j);
     }
 }
-// Output: i=0,j=0  i=0,j=1  i=0,j=2  i=1,j=0
+// Output:
+// i=0, j=0
+// i=0, j=1
+// i=0, j=2
+// i=1, j=0
 ```
 
 ---
@@ -862,7 +1460,12 @@ for (int i = 0; i < 10; i++) {
     }
     System.out.println(i);
 }
-// Output: 1, 3, 5, 7, 9
+// Output:
+// 1
+// 3
+// 5
+// 7
+// 9
 
 // Skip invalid data
 String[] items = {"apple", "", "banana", null, "cherry"};
@@ -873,7 +1476,10 @@ for (String item : items) {
     }
     System.out.println(item.toUpperCase());
 }
-// Output: APPLE, BANANA, CHERRY
+// Output:
+// APPLE
+// BANANA
+// CHERRY
 ```
 
 ### Continue in While Loop
@@ -887,7 +1493,12 @@ while (i < 10) {
     }
     System.out.println(i);
 }
-// Output: 1, 3, 5, 7, 9
+// Output:
+// 1
+// 3
+// 5
+// 7
+// 9
 ```
 
 ### Labeled Continue
@@ -904,7 +1515,10 @@ for (int i = 0; i < 3; i++) {
         System.out.println("i=" + i + ", j=" + j);
     }
 }
-// Output: i=0,j=0  i=1,j=0  i=2,j=0
+// Output:
+// i=0, j=0
+// i=1, j=0
+// i=2, j=0
 ```
 
 ---
@@ -951,11 +1565,11 @@ for (int i = 1; i <= 5; i++) {
     System.out.println();
 }
 // Output:
-// 1  2  3  4  5
-// 2  4  6  8  10
-// 3  6  9  12 15
-// 4  8  12 16 20
-// 5  10 15 20 25
+// 1	2	3	4	5	
+// 2	4	6	8	10	
+// 3	6	9	12	15	
+// 4	8	12	16	20	
+// 5	10	15	20	25	
 ```
 
 ### 2D Array Iteration
@@ -974,6 +1588,10 @@ for (int row = 0; row < matrix.length; row++) {
     }
     System.out.println();
 }
+// Output:
+// 1 2 3 
+// 4 5 6 
+// 7 8 9 
 
 // Using for-each
 for (int[] row : matrix) {
@@ -982,6 +1600,10 @@ for (int[] row : matrix) {
     }
     System.out.println();
 }
+// Output:
+// 1 2 3 
+// 4 5 6 
+// 7 8 9 
 ```
 
 ### Pattern Printing
@@ -996,11 +1618,11 @@ for (int i = 1; i <= n; i++) {
     System.out.println();
 }
 // Output:
-// *
-// * *
-// * * *
-// * * * *
-// * * * * *
+// * 
+// * * 
+// * * * 
+// * * * * 
+// * * * * * 
 
 // Pyramid
 for (int i = 1; i <= n; i++) {
@@ -1014,6 +1636,73 @@ for (int i = 1; i <= n; i++) {
     }
     System.out.println();
 }
+// Output:
+//     *
+//    ***
+//   *****
+//  *******
+// *********
+```
+
+### Enterprise Example: Processing Related Data
+
+```java
+import java.util.*;
+
+public class OrderReportGenerator {
+    
+    public void generateOrderReport(List<Customer> customers) {
+        double grandTotal = 0;
+        
+        for (Customer customer : customers) {
+            System.out.println("Customer: " + customer.getName());
+            double customerTotal = 0;
+            
+            for (Order order : customer.getOrders()) {
+                System.out.println("  Order #" + order.getId());
+                double orderTotal = 0;
+                
+                for (OrderItem item : order.getItems()) {
+                    double itemTotal = item.getPrice() * item.getQuantity();
+                    orderTotal += itemTotal;
+                    System.out.println("    - " + item.getName() + 
+                                       " x" + item.getQuantity() + 
+                                       " = $" + itemTotal);
+                }
+                
+                System.out.println("  Order Total: $" + orderTotal);
+                customerTotal += orderTotal;
+            }
+            
+            System.out.println("Customer Total: $" + customerTotal);
+            System.out.println();
+            grandTotal += customerTotal;
+        }
+        
+        System.out.println("===================");
+        System.out.println("Grand Total: $" + grandTotal);
+    }
+}
+
+// Sample Output:
+// Customer: John Doe
+//   Order #1001
+//     - Widget x2 = $50.0
+//     - Gadget x1 = $75.0
+//   Order Total: $125.0
+//   Order #1002
+//     - Tool x3 = $90.0
+//   Order Total: $90.0
+// Customer Total: $215.0
+//
+// Customer: Jane Smith
+//   Order #1003
+//     - Widget x1 = $25.0
+//   Order Total: $25.0
+// Customer Total: $25.0
+//
+// ===================
+// Grand Total: $240.0
 ```
 
 ---
@@ -1023,21 +1712,32 @@ for (int i = 1; i <= n; i++) {
 ### Move Invariants Outside the Loop
 
 ```java
+List<String> list = new ArrayList<>(List.of("a", "b", "c", "d", "e"));
+
 // Bad: length calculated every iteration
 for (int i = 0; i < list.size(); i++) {
     // list.size() called on every iteration
+    System.out.println(list.get(i));
 }
 
 // Better: calculate once
 int size = list.size();
 for (int i = 0; i < size; i++) {
-    // size is a local variable
+    // size is a local variable, no method call
+    System.out.println(list.get(i));
 }
 
 // Best for reading: use for-each
 for (String item : list) {
     // Clean and efficient
+    System.out.println(item);
 }
+// Output (all three produce same output):
+// a
+// b
+// c
+// d
+// e
 ```
 
 ### Avoid Object Creation in Loops
@@ -1045,13 +1745,13 @@ for (String item : list) {
 ```java
 // Bad: creates new StringBuilder each iteration
 for (int i = 0; i < 1000; i++) {
-    StringBuilder sb = new StringBuilder();
+    StringBuilder sb = new StringBuilder();  // Created 1000 times!
     sb.append(i);
     // ...
 }
 
 // Better: reuse the object
-StringBuilder sb = new StringBuilder();
+StringBuilder sb = new StringBuilder();  // Created once
 for (int i = 0; i < 1000; i++) {
     sb.setLength(0);  // Clear instead of recreating
     sb.append(i);
@@ -1072,11 +1772,13 @@ int[] arr = {1, 2, 3, 4, 5};
 for (int i = 0; i <= arr.length; i++) {  // Should be <, not <=
     System.out.println(arr[i]);
 }
+// Error: Index 5 is out of bounds for array of length 5
 
 // Correct
 for (int i = 0; i < arr.length; i++) {
     System.out.println(arr[i]);
 }
+// Output: 1, 2, 3, 4, 5
 ```
 
 ### 2. Modifying Collection While Iterating
@@ -1087,7 +1789,7 @@ List<String> list = new ArrayList<>(List.of("a", "b", "c"));
 // Wrong: ConcurrentModificationException
 for (String s : list) {
     if (s.equals("b")) {
-        list.remove(s);  // Modifying while iterating
+        list.remove(s);  // Modifying while iterating - throws exception!
     }
 }
 
@@ -1098,29 +1800,39 @@ while (it.hasNext()) {
         it.remove();  // Safe removal
     }
 }
+System.out.println(list);
+// Output: [a, c]
 
 // Or use removeIf (Java 8+)
 list.removeIf(s -> s.equals("b"));
+System.out.println(list);
+// Output: [a, c]
 ```
 
 ### 3. Forgetting break in Switch
 
 ```java
+int day = 1;
+
 // Wrong: falls through to all cases
 switch (day) {
     case 1:
         System.out.println("Monday");
         // Missing break!
     case 2:
-        System.out.println("Tuesday");  // Also prints!
+        System.out.println("Tuesday");  // Also prints due to fall-through!
         break;
 }
+// Output:
+// Monday
+// Tuesday
 
 // Correct: use break or arrow syntax
 switch (day) {
     case 1 -> System.out.println("Monday");
     case 2 -> System.out.println("Tuesday");
 }
+// Output: Monday
 ```
 
 ### 4. Infinite Loops
@@ -1130,36 +1842,68 @@ switch (day) {
 int i = 0;
 while (i < 10) {
     System.out.println(i);
-    // Forgot i++
+    // Forgot i++ - this runs forever!
 }
 
 // Bug: wrong direction
-for (int i = 10; i > 0; i++) {  // Should be i--
+for (int i = 10; i > 0; i++) {  // Should be i-- not i++
     System.out.println(i);
+    // i keeps increasing, never reaches 0
 }
 ```
 
 ---
 
+## Cheat Sheet
+
+| Construct | Use When | Example |
+|-----------|----------|---------|
+| `if-else` | Simple conditions | `if (x > 0) { ... } else { ... }` |
+| `switch` (traditional) | Multiple values, one variable | `switch (day) { case 1: ...; break; }` |
+| `switch` expression | Need a return value (Java 14+) | `String s = switch (x) { case 1 -> "one"; };` |
+| `for` | Known number of iterations | `for (int i = 0; i < 10; i++) { ... }` |
+| `for-each` | Iterating collections/arrays | `for (String s : list) { ... }` |
+| `while` | Unknown iterations, check first | `while (condition) { ... }` |
+| `do-while` | At least one iteration needed | `do { ... } while (condition);` |
+| `break` | Exit loop/switch early | `if (found) break;` |
+| `continue` | Skip to next iteration | `if (invalid) continue;` |
+| Labeled `break` | Exit outer loops | `outer: for (...) { break outer; }` |
+
+### Quick Reference
+
+| Task | How |
+|------|-----|
+| Compare single value against many | Use `switch` |
+| Early exit from method | Use `return` |
+| Iterate with index | Use traditional `for` |
+| Iterate without index | Use `for-each` |
+| Retry until success | Use `while` with break |
+| Validate input at least once | Use `do-while` |
+| Exit nested loops | Use labeled `break` |
+
+### Common Mistakes to Avoid
+
+| Mistake | Problem | Fix |
+|---------|---------|-----|
+| `i <= arr.length` | ArrayIndexOutOfBounds | Use `i < arr.length` |
+| Missing `break` in switch | Fall-through to next case | Add `break` or use arrow syntax |
+| Modifying collection in for-each | ConcurrentModificationException | Use Iterator or removeIf |
+| Forgetting counter increment | Infinite loop | Always update loop variable |
+
+---
+
 ## Summary
 
-| Construct | Use When |
-|-----------|----------|
-| `if-else` | Simple conditions |
-| `switch` | Multiple values for one variable |
-| `switch expression` | Need a return value (Java 14+) |
-| `for` | Known number of iterations |
-| `for-each` | Iterating over collections/arrays |
-| `while` | Unknown iterations, condition first |
-| `do-while` | At least one iteration needed |
-| `break` | Exit loop/switch early |
-| `continue` | Skip to next iteration |
-| Labeled `break`/`continue` | Exit/continue outer loops |
-
 **Key Points:**
-- Always use braces for if/else blocks
+- Always use braces for if/else blocks (even for single statements)
 - Use switch expressions (Java 14+) for cleaner code
-- For-each is cleaner when you don't need the index
+- For-each is cleaner when you do not need the index
 - Be careful with infinite loops - always ensure termination
 - Use labeled break/continue for nested loops
-- Don't modify collections while iterating with for-each
+- Do not modify collections while iterating with for-each
+- Move invariant calculations outside loops for better performance
+- Use guard clauses (early returns) for cleaner validation code
+
+---
+
+[<- Back: Operators](./02-operators.md) | [Back to Guide](../guide.md) | [Next: Arrays ->](./04-arrays.md)

@@ -4263,3 +4263,93 @@ const hash = await bcrypt.hash(password, 12);
 // Compare (on login)
 const isValid = await bcrypt.compare(password, hash);
 ```
+
+---
+
+## Summary: Enterprise Patterns Covered
+
+This document covered the core patterns for building enterprise TypeScript backends:
+
+### Architecture Patterns
+
+| Pattern | Purpose | Key Benefit |
+|---------|---------|-------------|
+| Layered Architecture | Separate concerns (Controller/Service/Repository) | Maintainability |
+| Dependency Injection | Pass dependencies through constructors | Testability |
+| Composition Root | Wire all dependencies in one place | Clarity |
+| Repository Pattern | Abstract database access | Flexibility |
+
+### Error Handling
+
+| Pattern | Purpose |
+|---------|---------|
+| Custom Error Classes | Type-safe, consistent errors |
+| Error Middleware | Centralized error handling |
+| Consistent Responses | Predictable API responses |
+
+### Security
+
+| Pattern | Purpose |
+|---------|---------|
+| JWT Authentication | Stateless user identity |
+| RBAC Authorization | Role-based permissions |
+| Refresh Tokens | Long sessions without long-lived tokens |
+
+### Configuration
+
+| Pattern | Purpose |
+|---------|---------|
+| Environment Variables | External configuration |
+| Type-Safe Config | Validated, typed config object |
+| Feature Flags | Toggle features without deploys |
+
+### What's Next
+
+For database patterns including:
+- Connection pooling
+- Transactions
+- Query builders
+- Migrations
+- ORM patterns
+
+See: [28. Database Patterns](./28-database-patterns.md)
+
+---
+
+## Quick Reference: Project Structure
+
+```
+src/
+├── config/                 # Configuration loading
+│   └── index.ts
+├── controllers/            # HTTP handlers
+│   └── user.controller.ts
+├── services/               # Business logic
+│   └── user.service.ts
+├── repositories/           # Data access
+│   └── user.repository.ts
+├── models/                 # Domain entities
+│   └── user.model.ts
+├── dtos/                   # Request/response shapes
+│   └── user.dto.ts
+├── errors/                 # Custom error classes
+│   ├── base.error.ts
+│   └── not-found.error.ts
+├── middleware/             # Express middleware
+│   ├── auth.middleware.ts
+│   └── error.middleware.ts
+├── auth/                   # Auth utilities
+│   └── permissions.ts
+├── utils/                  # Helpers
+│   ├── logger.ts
+│   └── response.ts
+├── routes/                 # Route definitions
+│   └── user.routes.ts
+├── composition-root.ts     # Dependency wiring
+├── app.ts                  # Express setup
+└── server.ts               # Entry point
+```
+
+---
+
+[<- Previous: tsconfig](./26-tsconfig.md) | [Next: Database Patterns ->](./28-database-patterns.md)
