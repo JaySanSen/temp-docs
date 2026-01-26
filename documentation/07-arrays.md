@@ -1,6 +1,6 @@
 # 7. Arrays in TypeScript
 
-[<- Previous: Strings](./06-strings.md) | [Next: Collections (Map & Set) ->](./08-collections.md)
+[<- Previous: Strings](./06-strings.md) | [Next: Multidimensional Arrays ->](./07b-multidimensional-arrays.md)
 
 **Quick Reference:** [Arrays Cheatsheet](../cheatsheets/arrays-cheatsheet.md)
 
@@ -1047,4 +1047,4 @@ console.log(arr);      // Output: [3, 1, 2] (unchanged)
 
 ---
 
-[<- Previous: Strings](./06-strings.md) | [Next: Collections (Map & Set) ->](./08-collections.md)
+[<- Previous: Strings](./06-strings.md) | [Next: Multidimensional Arrays ->](./07b-multidimensional-arrays.md)

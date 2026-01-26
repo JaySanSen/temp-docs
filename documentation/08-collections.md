@@ -1,6 +1,6 @@
 # 8. Collections: Map and Set
 
-[<- Previous: Arrays](./07-arrays.md) | [Next: Interfaces ->](./09-interfaces.md)
+[<- Previous: Multidimensional Arrays](./07b-multidimensional-arrays.md) | [Next: Interfaces ->](./09-interfaces.md)
 
 **Quick Reference:** [Map Cheatsheet](../cheatsheets/map-cheatsheet.md) | [Set Cheatsheet](../cheatsheets/set-cheatsheet.md)
 

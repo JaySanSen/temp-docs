@@ -23,6 +23,7 @@ Each topic includes a link to its related cheatsheet where available.
 | 05 | [Functions](./documentation/05-functions.md) | Parameters, return types, overloads | [Functions](./cheatsheets/functions-cheatsheet.md) |
 | 06 | [Strings](./documentation/06-strings.md) | String methods, template literals | [Strings](./cheatsheets/strings-cheatsheet.md) |
 | 07 | [Arrays](./documentation/07-arrays.md) | Array methods, typed arrays | [Arrays](./cheatsheets/arrays-cheatsheet.md) |
+| 07b | [Multidimensional Arrays](./documentation/07b-multidimensional-arrays.md) | 2D arrays, matrices, grids | - |
 | 08 | [Collections](./documentation/08-collections.md) | Map and Set | [Map](./cheatsheets/map-cheatsheet.md) / [Set](./cheatsheets/set-cheatsheet.md) |
 
 ### Type System
