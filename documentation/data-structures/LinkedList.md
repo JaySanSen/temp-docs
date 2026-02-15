@@ -424,23 +424,356 @@ The `<T>` flows through the entire structure:
 
 ---
 
-## Methods Still To Implement
+## Method 4: remove(value) — Remove a Node
 
-- **remove(value)** — Remove a node with a specific value
-- **toArray()** — Convert the linked list to an array for easy viewing
-- **isEmpty()** — Check if the list has no nodes
-- **size** — Return the count of nodes (getter or method)
+Finds the first node with a matching value and removes it from the chain. This is the trickiest method because removing a node means **connecting the node before it to the node after it**.
+
+### The Core Challenge
+
+You can't just "delete" a node. You have to **bypass** it by changing the previous node's `.next` pointer:
+
+```
+Before: head --> [5 | next] --> [10 | next] --> [20 | next] --> [30 | null]
+remove(20)
+After:  head --> [5 | next] --> [10 | next] -----------------> [30 | null]
+                                      ^--- changed from pointing to [20] to pointing to [30]
+```
+
+### Three Scenarios
+
+**Scenario 1: Remove the HEAD (first node)**
+```
+Before: head --> [5 | next] --> [10 | next] --> [20 | null]
+remove(5)
+After:  head --> [10 | next] --> [20 | null]
+```
+Just move head forward: `this.head = this.head.next`
+
+**Scenario 2: Remove a MIDDLE node**
+```
+Before: head --> [5 | next] --> [10 | next] --> [20 | null]
+remove(10)
+After:  head --> [5 | next] -----------------> [20 | null]
+```
+The node before 10 (node 5) now points to the node after 10 (node 20).
+
+**Scenario 3: Remove the LAST node**
+```
+Before: head --> [5 | next] --> [10 | next] --> [20 | null]
+remove(20)
+After:  head --> [5 | next] --> [10 | null]
+```
+The node before 20 (node 10) now points to `null`.
+
+### The "Look Ahead" Pattern
+
+Instead of tracking two separate pointers (`previous` and `current`), we use ONE pointer and look at `currentNode.next`:
+
+- Walk until `currentNode.next.value` matches the target
+- Then bypass: `currentNode.next = currentNode.next.next`
+
+This works because we stop one node BEFORE the target — so `currentNode` effectively acts as the "previous" node.
+
+### Implementation
+
+```typescript
+public remove(input: T): boolean {
+    // Empty list — nothing to remove
+    if (this.head == null) {
+        return false;
+    }
+
+    // Head removal — special case because there's no "previous" node
+    if (this.head.value === input) {
+        this.head = this.head.next;
+        this.count--;
+        return true;
+    }
+
+    // Walk the list, looking ahead at currentNode.next
+    let currentNode: ListNode<T> | null = this.head;
+    while (currentNode.next != null && currentNode.next.value !== input) {
+        currentNode = currentNode.next;
+    }
+
+    // Check if we found the target (vs reaching the end)
+    if (currentNode.next != null) {
+        currentNode.next = currentNode.next.next;  // bypass the target node
+        this.count--;
+        return true;
+    }
+
+    return false;  // value not found in the list
+}
+```
+
+### Why the While Loop Has Two Conditions
+
+```typescript
+while (currentNode.next != null && currentNode.next.value !== input)
+```
+
+- `currentNode.next != null` — safety check: don't go past the end of the list
+- `currentNode.next.value !== input` — keep walking if the NEXT node isn't our target
+
+The loop stops when EITHER:
+1. `currentNode.next` is `null` — reached the end, value not found
+2. `currentNode.next.value === input` — found the target!
+
+After the loop, we check WHICH reason caused it to stop with `if (currentNode.next != null)`.
+
+### Critical Difference: `currentNode = ...` vs `currentNode.next = ...`
+
+```typescript
+// WRONG — just moves the local variable, list is completely unchanged
+currentNode = currentNode.next.next;
+
+// RIGHT — modifies the actual node's .next property, bypasses the target
+currentNode.next = currentNode.next.next;
+```
+
+`currentNode = ...` reassigns where the local variable points. Like moving your finger — the train doesn't change.
+`currentNode.next = ...` modifies a property ON the real node. Like actually unhooking a train car.
+
+### First Attempt: Common Mistake — Declaring Previous Inside the Loop
+
+```typescript
+// WRONG — previousNode resets to currentHead every iteration
+while (currentHead != null) {
+    let previousNode = currentHead;  // same node every time!
+    // ...
+}
+```
+
+Declaring the "previous" variable INSIDE the loop means it resets every iteration. It can never "remember" the previous node from the last iteration. The look-ahead pattern avoids this entirely.
 
 ---
 
-## Summary So Far
+## Method 5: toArray() — Convert to Array
 
-| Method | What It Does | Time Complexity | Traversal Needed? |
-|--------|-------------|----------------|-------------------|
-| `append(value)` | Add to end | O(n) — walk to last node | Yes |
-| `prepend(value)` | Add to beginning | O(1) — just update head | No |
-| `find(value)` | Search for a value | O(n) — walk until found | Yes |
+Walks the entire chain and collects each value into an array. Useful for debugging and console.log output.
+
+### Implementation
+
+```typescript
+public toArray(): T[] {
+    const result: T[] = [];
+    let currentNode: ListNode<T> | null = this.head;
+    while (currentNode != null) {
+        result.push(currentNode.value);
+        currentNode = currentNode.next;
+    }
+    return result;
+}
+```
+
+Uses `while (currentNode != null)` because we need to visit every node.
+
+### Why toArray() Is Better Than printList() for Testing
+
+`printList()` calls `console.log` internally and returns `void`. You can't use it inside another `console.log` or capture its output. `toArray()` RETURNS data, making it composable:
+
+```typescript
+// Clean — toArray returns a value
+console.log("List:", list.toArray());  // List: [5, 10, 20, 30]
+
+// Awkward — printList logs internally then returns undefined
+console.log("List:", list.printList());
+// Prints: 5, 10, 20, 30, List: undefined
+```
 
 ---
 
-*This document will be updated as we implement more methods.*
+## Method 6: isEmpty() — Check If Empty
+
+```typescript
+public isEmpty(): boolean {
+    return this.head == null;
+}
+```
+
+No if/else needed — the comparison `this.head == null` already evaluates to `true` or `false`.
+
+---
+
+## Method 7: size() — Get Node Count
+
+```typescript
+public size(): number {
+    return this.count;
+}
+```
+
+Returns the `count` property directly. Since `count` starts at 0 and is incremented/decremented correctly in every add/remove method, it's always accurate — no need to check if the list is empty first.
+
+---
+
+## Method 8: printList() — Debug Output
+
+```typescript
+public printList(): void {
+    let currentNode: ListNode<T> | null = this.head;
+    while (currentNode != null) {
+        console.log(currentNode.value);
+        currentNode = currentNode.next;
+    }
+}
+```
+
+Prints each value on its own line. Returns `void` — use `toArray()` when you need to capture the output.
+
+---
+
+## Common Pitfalls and Mistakes
+
+### Pitfall 1: `next: T | null` Instead of `next: ListNode<T> | null`
+
+```typescript
+// WRONG — breaks the chain
+public next: T | null;
+
+// RIGHT — each node points to the next NODE (which has its own value AND next)
+public next: ListNode<T> | null;
+```
+
+### Pitfall 2: Loop Condition `currentHead.next != null` Skips the Last Node
+
+This is the most common linked list bug when searching:
+
+```typescript
+// WRONG — stops BEFORE the last node, never checks its value
+while (currentHead.next != null) {
+    if (currentHead.value === input) { return currentHead; }
+    currentHead = currentHead.next;
+}
+// The last node is NEVER checked!
+```
+
+**The fix:** Loop while `currentHead` itself is not null:
+
+```typescript
+// RIGHT — checks EVERY node including the last one
+let currentHead: ListNode<T> | null = this.head;
+while (currentHead != null) {
+    if (currentHead.value === input) { return currentHead; }
+    currentHead = currentHead.next;
+}
+```
+
+**When IS `currentHead.next != null` correct?**
+
+| Loop Condition | Stops At | Use For |
+|----------------|----------|---------|
+| `while (current != null)` | After the last node (current becomes null) | **find**, **toArray** — need to visit/check every node |
+| `while (current.next != null)` | At the last node (current IS the last node) | **append**, **remove** — need to stop AT a node to modify its `.next` |
+
+### Pitfall 3: Wrong Order in Prepend
+
+```typescript
+// WRONG — loses the chain (and creates infinite loop!)
+this.head = newNode;
+newNode.next = this.head;  // newNode.next = newNode!
+
+// RIGHT — grab chain first, then update head
+newNode.next = this.head;
+this.head = newNode;
+```
+
+### Pitfall 4: Reassigning Variable vs Modifying Property (Remove Bug)
+
+```typescript
+// WRONG — moves the local variable, list unchanged
+currentNode = currentNode.next.next;
+
+// RIGHT — modifies the real node's next pointer, bypasses target
+currentNode.next = currentNode.next.next;
+```
+
+### Pitfall 5: Declaring Previous Inside the Loop
+
+```typescript
+// WRONG — previousNode resets every iteration, always equals currentHead
+while (currentHead != null) {
+    let previousNode = currentHead;  // same node!
+}
+
+// RIGHT — use the look-ahead pattern instead, or declare previous OUTSIDE the loop
+```
+
+### Pitfall 6: Forgetting to Update Count
+
+Every method that adds or removes nodes must update `this.count`. Easy to forget, especially in methods with multiple code paths (like remove with its head-case and general-case).
+
+### Pitfall 7: Private Properties on ListNode
+
+If `ListNode.value` and `ListNode.next` are `private`, the `LinkedList` class cannot read or modify them. They must be `public`.
+
+### Pitfall 8: Type Mismatch on Traversal Variable
+
+When the loop might assign `null` to the traversal variable, the type must include `null`:
+
+```typescript
+// WRONG — TypeScript error because .next could be null
+let currentHead: ListNode<T> = this.head;
+
+// RIGHT
+let currentHead: ListNode<T> | null = this.head;
+```
+
+**Exception:** In `append()`, the loop condition `currentHead.next != null` guarantees we never assign `null` to `currentHead`, so `ListNode<T>` (without null) is fine there.
+
+---
+
+## Generics in the Linked List
+
+The `<T>` on both `ListNode<T>` and `LinkedList<T>` makes the entire data structure type-safe and reusable:
+
+```typescript
+const numList = new LinkedList<number>();
+numList.append(10);       // only numbers allowed
+numList.append("hello");  // TypeScript ERROR
+
+const strList = new LinkedList<string>();
+strList.append("hello");  // only strings allowed
+strList.append(10);       // TypeScript ERROR
+```
+
+Without generics, you'd need `NumberLinkedList`, `StringLinkedList`, `UserLinkedList` — separate classes for every type, all with identical logic.
+
+The `<T>` flows through the entire structure:
+- `LinkedList<number>` → `head: ListNode<number> | null`
+- `ListNode<number>` → `value: number`, `next: ListNode<number> | null`
+- `append(input: number)` — only accepts numbers
+- `find(input: number)` → returns `ListNode<number> | null`
+
+---
+
+## Complete Method Summary
+
+| Method | What It Does | Time Complexity | Traversal? |
+|--------|-------------|----------------|------------|
+| `append(value)` | Add to end | O(n) | Yes — walk to last node |
+| `prepend(value)` | Add to beginning | O(1) | No — only touches head |
+| `find(value)` | Search for a value | O(n) | Yes — walk until found |
+| `remove(value)` | Remove first match | O(n) | Yes — walk with look-ahead |
+| `toArray()` | Convert to array | O(n) | Yes — visit every node |
+| `printList()` | Print all values | O(n) | Yes — visit every node |
+| `isEmpty()` | Check if empty | O(1) | No — just checks head |
+| `size()` | Get node count | O(1) | No — returns count property |
+
+---
+
+## Array vs Linked List — When to Use Which
+
+| Operation | Array | Linked List |
+|-----------|-------|-------------|
+| Access by index | O(1) — instant | O(n) — must walk |
+| Add to end | O(1) — push | O(n) — walk to end |
+| Add to beginning | O(n) — shift everything | O(1) — just update head |
+| Remove from middle | O(n) — shift everything | O(n) — walk then re-point |
+| Search | O(n) — linear scan | O(n) — linear scan |
+| Memory | Contiguous block | Scattered nodes + pointer overhead |
+
+**Use arrays** when: you need random access by index, mostly add/remove at the end, or the dataset is small.
+
+**Use linked lists** when: you frequently add/remove at the beginning, you don't need index-based access, or you're building other data structures (stacks, queues, graphs).
