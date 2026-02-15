@@ -1,1 +1,9 @@
 .github/
+node_modules/
+build/
+.vscode/
+src/
+enterp*.md
+daily*.md
+guide.md
+typescript-*.md

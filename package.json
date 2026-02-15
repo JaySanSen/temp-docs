@@ -1,0 +1,16 @@
+{
+	"scripts": {
+		"cleanBuild": "rm -rf build/ && rm -rf node_modules/ && npm install && npx tsc && node ./build/src/app.js",
+		"build": "rm -rf build/ && npx tsc && node ./build/src/app.js",
+		"format": "npx biome format --write"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.3.15",
+		"@types/jest": "^30.0.0",
+		"@types/mocha": "5.2.6",
+		"@types/node": "^20.3.1",
+		"jest": "^30.2.0",
+		"mocha": "11.7.2",
+		"typescript": "5.9.3"
+	}
+}
